@@ -1,3 +1,4 @@
+import type { z } from 'zod';
 import { getUsAqiCategory } from '@/lib/aqi';
 import { classifySuitability, DEFAULT_PROFILE, runRulesEngine } from '@/lib/rules-engine';
 import {
@@ -93,6 +94,47 @@ export async function searchCities(query: string): Promise<LocationPoint[]> {
   }
 }
 
+function buildHourlyPoints(
+  aq: z.infer<typeof OpenMeteoAqResponseSchema>,
+  wx: z.infer<typeof OpenMeteoWeatherResponseSchema>,
+): HourlyPoint[] {
+  const wxIndexByTime = new Map<string, number>();
+  wx.hourly.time.forEach((t, i) => wxIndexByTime.set(t, i));
+
+  return aq.hourly.time.map((timeStr, idx) => {
+    const wxIdx = wxIndexByTime.get(timeStr) ?? idx;
+    const usAqi = aq.hourly.us_aqi?.[idx] ?? null;
+    const hourLabel = timeStr.slice(11, 16) || '00:00';
+    return {
+      time: timeStr,
+      hourLabel,
+      usAqi,
+      europeanAqi: aq.hourly.european_aqi?.[idx] ?? null,
+      pm2_5: aq.hourly.pm2_5?.[idx] ?? null,
+      pm10: aq.hourly.pm10?.[idx] ?? null,
+      nitrogen_dioxide: aq.hourly.nitrogen_dioxide?.[idx] ?? null,
+      ozone: aq.hourly.ozone?.[idx] ?? null,
+      temperatureC: wx.hourly.temperature_2m?.[wxIdx] ?? null,
+      humidityPct: wx.hourly.relative_humidity_2m?.[wxIdx] ?? null,
+      windKmh: wx.hourly.wind_speed_10m?.[wxIdx] ?? null,
+      precipitationMm: wx.hourly.precipitation?.[wxIdx] ?? null,
+      suitability: classifySuitability(usAqi, DEFAULT_PROFILE),
+      categoryKey: getUsAqiCategory(usAqi).key,
+    };
+  });
+}
+
+function sliceUpcomingHourly(hourlyAll: HourlyPoint[], nowMs = Date.now()): HourlyPoint[] {
+  const startIdx = Math.max(
+    0,
+    hourlyAll.findIndex((h) => {
+      const parsed = Date.parse(h.time);
+      return Number.isFinite(parsed) && parsed >= nowMs - 3600_000;
+    }),
+  );
+  return hourlyAll.slice(startIdx, startIdx + 48);
+}
+
 export async function fetchLiveAqiAndWeather(
   location: LocationPoint,
   profile: HouseholdProfile = DEFAULT_PROFILE,
@@ -119,10 +161,7 @@ export async function fetchLiveAqiAndWeather(
           'current',
           'us_aqi,european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone,sulphur_dioxide,carbon_monoxide',
         );
-        aqUrl.searchParams.set(
-          'hourly',
-          'us_aqi,european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone',
-        );
+        aqUrl.searchParams.set('hourly', 'us_aqi,european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone');
         aqUrl.searchParams.set('timezone', 'auto');
         aqUrl.searchParams.set('forecast_days', '2');
 
@@ -153,41 +192,8 @@ export async function fetchLiveAqiAndWeather(
         const currentEaqi = aq.current?.european_aqi ?? aq.hourly.european_aqi?.[0] ?? 25;
         const category = getUsAqiCategory(currentUsAqi);
 
-        const wxIndexByTime = new Map<string, number>();
-        wx.hourly.time.forEach((t, i) => wxIndexByTime.set(t, i));
-
-        const nowMs = Date.now();
-        const hourlyAll: HourlyPoint[] = aq.hourly.time.map((timeStr, idx) => {
-          const wxIdx = wxIndexByTime.get(timeStr) ?? idx;
-          const usAqi = aq.hourly.us_aqi?.[idx] ?? null;
-          const hourLabel = timeStr.slice(11, 16) || '00:00';
-          return {
-            time: timeStr,
-            hourLabel,
-            usAqi,
-            europeanAqi: aq.hourly.european_aqi?.[idx] ?? null,
-            pm2_5: aq.hourly.pm2_5?.[idx] ?? null,
-            pm10: aq.hourly.pm10?.[idx] ?? null,
-            nitrogen_dioxide: aq.hourly.nitrogen_dioxide?.[idx] ?? null,
-            ozone: aq.hourly.ozone?.[idx] ?? null,
-            temperatureC: wx.hourly.temperature_2m?.[wxIdx] ?? null,
-            humidityPct: wx.hourly.relative_humidity_2m?.[wxIdx] ?? null,
-            windKmh: wx.hourly.wind_speed_10m?.[wxIdx] ?? null,
-            precipitationMm: wx.hourly.precipitation?.[wxIdx] ?? null,
-            suitability: classifySuitability(usAqi, DEFAULT_PROFILE),
-            categoryKey: getUsAqiCategory(usAqi).key,
-          };
-        });
-
-        // Start hourly series from the current hour forward (up to 48h)
-        const startIdx = Math.max(
-          0,
-          hourlyAll.findIndex((h) => {
-            const parsed = Date.parse(h.time);
-            return Number.isFinite(parsed) && parsed >= nowMs - 3600_000;
-          }),
-        );
-        const hourly = hourlyAll.slice(startIdx, startIdx + 48);
+        const hourlyAll = buildHourlyPoints(aq, wx);
+        const hourly = sliceUpcomingHourly(hourlyAll);
 
         const result: Omit<AqiPayload, 'rules'> = {
           location: {
@@ -202,11 +208,11 @@ export async function fetchLiveAqiAndWeather(
             categoryKey: category.key,
             categoryLabel: category.label,
             pollutants: {
-              pm2_5: aq.current?.pm2_5 ?? aq.hourly.pm2_5?.[startIdx] ?? null,
-              pm10: aq.current?.pm10 ?? aq.hourly.pm10?.[startIdx] ?? null,
+              pm2_5: aq.current?.pm2_5 ?? aq.hourly.pm2_5?.[0] ?? null,
+              pm10: aq.current?.pm10 ?? aq.hourly.pm10?.[0] ?? null,
               nitrogen_dioxide:
-                aq.current?.nitrogen_dioxide ?? aq.hourly.nitrogen_dioxide?.[startIdx] ?? null,
-              ozone: aq.current?.ozone ?? aq.hourly.ozone?.[startIdx] ?? null,
+                aq.current?.nitrogen_dioxide ?? aq.hourly.nitrogen_dioxide?.[0] ?? null,
+              ozone: aq.current?.ozone ?? aq.hourly.ozone?.[0] ?? null,
               sulphur_dioxide: aq.current?.sulphur_dioxide ?? null,
               carbon_monoxide: aq.current?.carbon_monoxide ?? null,
             },

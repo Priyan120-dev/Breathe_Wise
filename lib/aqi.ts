@@ -1,4 +1,4 @@
-import type { AqiCategoryMeta, SuitabilityLevel, UsAqiCategoryKey } from '@/types';
+import type { AqiCategoryMeta, SuitabilityLevel } from '@/types';
 
 /**
  * Single source of truth for US AQI categories, REI weights, and visual encodings.
@@ -23,7 +23,8 @@ export const US_AQI_CATEGORIES: readonly AqiCategoryMeta[] = [
     usMax: 100,
     weight: 2,
     suitabilityDefault: 'caution',
-    description: 'Acceptable air quality; unusually sensitive individuals may notice mild symptoms.',
+    description:
+      'Acceptable air quality; unusually sensitive individuals may notice mild symptoms.',
   },
   {
     key: 'sensitive',
@@ -33,7 +34,8 @@ export const US_AQI_CATEGORIES: readonly AqiCategoryMeta[] = [
     usMax: 150,
     weight: 3,
     suitabilityDefault: 'caution',
-    description: 'Children, older adults, pregnant people, and those with heart or lung conditions may be affected.',
+    description:
+      'Children, older adults, pregnant people, and those with heart or lung conditions may be affected.',
   },
   {
     key: 'unhealthy',
@@ -43,7 +45,8 @@ export const US_AQI_CATEGORIES: readonly AqiCategoryMeta[] = [
     usMax: 200,
     weight: 4,
     suitabilityDefault: 'avoid',
-    description: 'Everyone may begin to experience health effects; sensitive groups face more serious risks.',
+    description:
+      'Everyone may begin to experience health effects; sensitive groups face more serious risks.',
   },
   {
     key: 'very_unhealthy',
@@ -53,7 +56,8 @@ export const US_AQI_CATEGORIES: readonly AqiCategoryMeta[] = [
     usMax: 300,
     weight: 5,
     suitabilityDefault: 'avoid',
-    description: 'Health alert: everyone is more likely to be affected by prolonged outdoor exertion.',
+    description:
+      'Health alert: everyone is more likely to be affected by prolonged outdoor exertion.',
   },
   {
     key: 'hazardous',
@@ -63,22 +67,20 @@ export const US_AQI_CATEGORIES: readonly AqiCategoryMeta[] = [
     usMax: 9999,
     weight: 6,
     suitabilityDefault: 'avoid',
-    description: 'Emergency conditions: avoid outdoor physical activity and keep indoor air as clean as possible.',
+    description:
+      'Emergency conditions: avoid outdoor physical activity and keep indoor air as clean as possible.',
   },
 ] as const;
 
 export function getUsAqiCategory(aqi: number | null | undefined): AqiCategoryMeta {
-  const safeAqi = typeof aqi === 'number' && Number.isFinite(aqi) ? Math.max(0, Math.round(aqi)) : 50;
+  const safeAqi =
+    typeof aqi === 'number' && Number.isFinite(aqi) ? Math.max(0, Math.round(aqi)) : 50;
   for (const cat of US_AQI_CATEGORIES) {
     if (safeAqi >= cat.usMin && safeAqi <= cat.usMax) {
       return cat;
     }
   }
   return US_AQI_CATEGORIES[US_AQI_CATEGORIES.length - 1]!;
-}
-
-export function getCategoryByKey(key: UsAqiCategoryKey): AqiCategoryMeta {
-  return US_AQI_CATEGORIES.find((c) => c.key === key) ?? US_AQI_CATEGORIES[0]!;
 }
 
 /**
@@ -169,7 +171,8 @@ export const POLLUTANT_INFO: Record<
   pm2_5: {
     name: 'PM2.5',
     unit: 'µg/m³',
-    plainMeaning: 'Fine particles from vehicle exhaust, wood/coal smoke, and winter smog that reach deep into lungs.',
+    plainMeaning:
+      'Fine particles from vehicle exhaust, wood/coal smoke, and winter smog that reach deep into lungs.',
   },
   pm10: {
     name: 'PM10',
@@ -179,7 +182,8 @@ export const POLLUTANT_INFO: Record<
   nitrogen_dioxide: {
     name: 'NO₂',
     unit: 'µg/m³',
-    plainMeaning: 'Traffic and combustion gas that increases airway inflammation, especially near busy roads.',
+    plainMeaning:
+      'Traffic and combustion gas that increases airway inflammation, especially near busy roads.',
   },
   ozone: {
     name: 'O₃',

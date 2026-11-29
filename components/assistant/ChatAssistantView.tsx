@@ -172,9 +172,7 @@ export function ChatAssistantView(): React.ReactElement {
                 <div className="mb-1.5 space-y-1">
                   <p
                     className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
-                      msg.isFallback
-                        ? 'text-amber-800 dark:text-amber-300'
-                        : 'text-[var(--accent)]'
+                      msg.isFallback ? 'text-amber-800 dark:text-amber-300' : 'text-[var(--accent)]'
                     }`}
                   >
                     <Sparkles className="h-3 w-3" aria-hidden="true" />

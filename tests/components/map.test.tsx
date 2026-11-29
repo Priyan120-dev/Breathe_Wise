@@ -81,7 +81,9 @@ describe('AirQualityMap accessibility & behavior', () => {
       </BreatheWiseProvider>,
     );
 
-    expect(screen.getByRole('region', { name: /Interactive air quality map/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: /Interactive air quality map/i }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/OpenStreetMap contributors/i)).toBeInTheDocument();
 
     await waitFor(() => {
@@ -114,9 +116,7 @@ describe('AirQualityMap accessibility & behavior', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent(/-90 and 90/i);
     // Ensure invalid coordinate did not trigger /api/aqi?lat=95
-    expect(
-      fetchSpy.mock.calls.some(([url]) => String(url).includes('lat=95')),
-    ).toBe(false);
+    expect(fetchSpy.mock.calls.some(([url]) => String(url).includes('lat=95'))).toBe(false);
   });
 
   it('shows error state on DashboardView when /api/aqi fails', async () => {
@@ -152,7 +152,9 @@ describe('AirQualityMap accessibility & behavior', () => {
         <AirQualityMap />
       </BreatheWiseProvider>,
     );
-    expect(screen.getByRole('region', { name: /Interactive air quality map/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: /Interactive air quality map/i }),
+    ).toBeInTheDocument();
   });
 
   it('passes axe accessibility checks on AirQualityMap', async () => {

@@ -1,17 +1,12 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { HelpCircle, RefreshCw, Sparkles } from 'lucide-react';
+import { RefreshCw, Sparkles } from 'lucide-react';
 import { useBreatheWise } from '@/components/providers/BreatheWiseContext';
 import { AlertBanner, Button, Card, Skeleton, SuitabilityBadge } from '@/components/ui';
+import { PlannerPreferencesCard } from '@/components/planner/PlannerPreferencesCard';
+import { ReiComparisonCard } from '@/components/planner/ReiComparisonCard';
 import type { PlanResponse } from '@/types';
-
-const PREFERENCE_CHIPS = [
-  'I must commute at 08:30',
-  'I have a toddler',
-  'I prefer indoor exercise today',
-  'We have an older adult at home',
-] as const;
 
 export function DailyPlannerView(): React.ReactElement {
   const { aqiData, profile, loadingAqi, stationConfigured, stationComparison } = useBreatheWise();
@@ -19,7 +14,6 @@ export function DailyPlannerView(): React.ReactElement {
   const [plan, setPlan] = useState<PlanResponse | null>(null);
   const [loadingPlan, setLoadingPlan] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showReiInfo, setShowReiInfo] = useState(false);
 
   const cacheKey = useMemo(() => {
     if (!aqiData) return null;
@@ -117,39 +111,34 @@ export function DailyPlannerView(): React.ReactElement {
           onClick={() => void fetchPlan(true)}
           disabled={loadingPlan || loadingAqi || !aqiData}
         >
-          <RefreshCw className={`h-4 w-4 ${loadingPlan ? 'animate-spin' : ''}`} aria-hidden="true" />
+          <RefreshCw
+            className={`h-4 w-4 ${loadingPlan ? 'animate-spin' : ''}`}
+            aria-hidden="true"
+          />
           <span>Regenerate plan</span>
         </Button>
       </div>
 
-      {/* Preference Chips */}
-      <Card>
-        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-          Quick Constraints
-        </p>
-        <div className="mt-2.5 flex flex-wrap gap-2">
-          {PREFERENCE_CHIPS.map((chip) => {
-            const active = selectedPrefs.includes(chip);
-            return (
-              <button
-                key={chip}
-                type="button"
-                aria-pressed={active}
-                onClick={() => togglePref(chip)}
-                className={`min-h-[38px] cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
-                  active
-                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                    : 'border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-muted)]'
-                }`}
-              >
-                {chip}
-              </button>
-            );
-          })}
-        </div>
-      </Card>
+      {/* Screen reader live notification region for plan generation */}
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {loadingPlan
+          ? 'Generating your personalized air quality schedule...'
+          : plan
+            ? 'Daily air quality schedule loaded.'
+            : ''}
+      </div>
 
-      {error && <AlertBanner tone="error" title="Planner error" message={error} onRetry={() => void fetchPlan(true)} />}
+      {/* Preference Chips */}
+      <PlannerPreferencesCard selectedPrefs={selectedPrefs} onTogglePref={togglePref} />
+
+      {error && (
+        <AlertBanner
+          tone="error"
+          title="Planner error"
+          message={error}
+          onRetry={() => void fetchPlan(true)}
+        />
+      )}
 
       {(loadingPlan || (loadingAqi && !plan)) && (
         <div className="space-y-3">
@@ -176,58 +165,7 @@ export function DailyPlannerView(): React.ReactElement {
           </Card>
 
           {/* REI Comparison Card */}
-          <Card aria-labelledby="rei-heading">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="rei-heading" className="text-base font-semibold">
-                Relative Exposure Index (REI) Comparison
-              </h2>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowReiInfo((prev) => !prev)}
-                aria-expanded={showReiInfo}
-              >
-                <HelpCircle className="h-4 w-4" aria-hidden="true" />
-                <span>How is this calculated?</span>
-              </Button>
-            </div>
-
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-lg border border-[var(--border)] p-3">
-                <p className="text-xs text-[var(--text-muted)]">Your usual day</p>
-                <p className="mt-1 font-mono-num text-2xl font-bold">
-                  {plan.reiComparison.usualRei}
-                </p>
-                <p className="text-xs text-[var(--text-muted)]">
-                  ~{plan.reiComparison.usualMinutesOutdoors} min outdoors
-                </p>
-              </div>
-              <div className="rounded-lg border border-[var(--accent)] bg-[var(--accent-soft)] p-3">
-                <p className="text-xs font-semibold text-[var(--accent)]">Suggested day</p>
-                <p className="mt-1 font-mono-num text-2xl font-bold text-[var(--accent)]">
-                  {plan.reiComparison.suggestedRei}
-                </p>
-                <p className="text-xs text-[var(--text-muted)]">
-                  ~{plan.reiComparison.suggestedMinutesOutdoors} min outdoors
-                </p>
-              </div>
-              <div className="rounded-lg border border-[var(--border)] p-3">
-                <p className="text-xs text-[var(--text-muted)]">Relative difference</p>
-                <p className="mt-1 font-mono-num text-2xl font-bold">
-                  {plan.reiComparison.percentChange <= 0
-                    ? `${plan.reiComparison.percentChange}%`
-                    : `+${plan.reiComparison.percentChange}%`}
-                </p>
-                <p className="text-xs text-[var(--text-muted)]">Indicative comparison only</p>
-              </div>
-            </div>
-
-            {showReiInfo && (
-              <p className="mt-3 rounded-lg bg-[var(--surface-muted)] p-3 text-xs text-[var(--text-muted)]">
-                {plan.reiComparison.disclaimer}
-              </p>
-            )}
-          </Card>
+          <ReiComparisonCard reiComparison={plan.reiComparison} />
 
           {/* Hour-by-Hour Timeline */}
           <div className="space-y-3" aria-label="Daily schedule slots">

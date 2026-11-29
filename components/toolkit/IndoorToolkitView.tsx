@@ -15,8 +15,7 @@ export function IndoorToolkitView(): React.ReactElement {
   const filteredItems = useMemo(() => {
     return INDOOR_TOOLKIT_ITEMS.filter((item) => {
       const budgetOk = budgetFilter === 'all' || item.budget === budgetFilter;
-      const concernOk =
-        concernFilter === 'all' || item.concerns.includes(concernFilter);
+      const concernOk = concernFilter === 'all' || item.concerns.includes(concernFilter);
       return budgetOk && concernOk;
     });
   }, [budgetFilter, concernFilter]);
@@ -56,7 +55,10 @@ export function IndoorToolkitView(): React.ReactElement {
       <Card>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="budget-filter" className="block text-xs font-semibold uppercase text-[var(--text-muted)]">
+            <label
+              htmlFor="budget-filter"
+              className="block text-xs font-semibold uppercase text-[var(--text-muted)]"
+            >
               Filter by budget
             </label>
             <select
@@ -72,15 +74,16 @@ export function IndoorToolkitView(): React.ReactElement {
             </select>
           </div>
           <div>
-            <label htmlFor="concern-filter" className="block text-xs font-semibold uppercase text-[var(--text-muted)]">
+            <label
+              htmlFor="concern-filter"
+              className="block text-xs font-semibold uppercase text-[var(--text-muted)]"
+            >
               Filter by concern
             </label>
             <select
               id="concern-filter"
               value={concernFilter}
-              onChange={(e) =>
-                setConcernFilter(e.target.value as 'all' | 'pm25' | 'no2' | 'smog')
-              }
+              onChange={(e) => setConcernFilter(e.target.value as 'all' | 'pm25' | 'no2' | 'smog')}
               className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"
             >
               <option value="all">All indoor concerns</option>
@@ -123,7 +126,10 @@ export function IndoorToolkitView(): React.ReactElement {
       {/* When to Seek Medical Help */}
       <Card className="border-rose-600/30 bg-rose-50/70 dark:bg-rose-950/30">
         <div className="flex items-start gap-3">
-          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-700 dark:text-rose-300" aria-hidden="true" />
+          <ShieldAlert
+            className="mt-0.5 h-5 w-5 shrink-0 text-rose-700 dark:text-rose-300"
+            aria-hidden="true"
+          />
           <div>
             <h2 className="text-sm font-semibold">When to Seek Medical Help</h2>
             <p className="mt-1 text-sm text-[var(--text-muted)]">{MEDICAL_HELP_NOTE}</p>

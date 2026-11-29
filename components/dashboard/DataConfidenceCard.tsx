@@ -12,13 +12,8 @@ import {
 } from '@/lib/source-comparison';
 
 export function DataConfidenceCard(): React.ReactElement | null {
-  const {
-    stationConfigured,
-    loadingStation,
-    stationError,
-    stationComparison,
-    refreshStation,
-  } = useBreatheWise();
+  const { stationConfigured, loadingStation, stationError, stationComparison, refreshStation } =
+    useBreatheWise();
   const [showInfo, setShowInfo] = useState(false);
 
   // Gracefully hide when OPENAQ_API_KEY is not configured (no error banner)

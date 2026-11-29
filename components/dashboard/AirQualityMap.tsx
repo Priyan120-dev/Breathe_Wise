@@ -132,7 +132,14 @@ export function AirQualityMap(): React.ReactElement {
       }).addTo(map);
       markerRef.current = marker;
     }
-  }, [location.latitude, location.longitude, location.name, markerIcon, currentAqiVal, style.label]);
+  }, [
+    location.latitude,
+    location.longitude,
+    location.name,
+    markerIcon,
+    currentAqiVal,
+    style.label,
+  ]);
 
   const handleManualCheck = (e: React.FormEvent) => {
     e.preventDefault();
@@ -245,7 +252,10 @@ export function AirQualityMap(): React.ReactElement {
             <p className="text-xs font-semibold">Keyboard Coordinate Check</p>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label htmlFor="map-lat-input" className="block text-[11px] text-[var(--text-muted)]">
+                <label
+                  htmlFor="map-lat-input"
+                  className="block text-[11px] text-[var(--text-muted)]"
+                >
                   Latitude
                 </label>
                 <input
@@ -260,7 +270,10 @@ export function AirQualityMap(): React.ReactElement {
                 />
               </div>
               <div>
-                <label htmlFor="map-lon-input" className="block text-[11px] text-[var(--text-muted)]">
+                <label
+                  htmlFor="map-lon-input"
+                  className="block text-[11px] text-[var(--text-muted)]"
+                >
                   Longitude
                 </label>
                 <input

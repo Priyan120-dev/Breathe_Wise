@@ -32,10 +32,12 @@ export function compareRei(
   const usualRei = calculateRei(usualSegments);
   const suggestedRei = calculateRei(suggestedSegments);
   const difference = Math.round((usualRei - suggestedRei) * 100) / 100;
-  const percentChange =
-    usualRei > 0 ? Math.round(((suggestedRei - usualRei) / usualRei) * 100) : 0;
+  const percentChange = usualRei > 0 ? Math.round(((suggestedRei - usualRei) / usualRei) * 100) : 0;
 
-  const usualMinutesOutdoors = usualSegments.reduce((acc, s) => acc + Math.max(0, s.minutesOutdoors), 0);
+  const usualMinutesOutdoors = usualSegments.reduce(
+    (acc, s) => acc + Math.max(0, s.minutesOutdoors),
+    0,
+  );
   const suggestedMinutesOutdoors = suggestedSegments.reduce(
     (acc, s) => acc + Math.max(0, s.minutesOutdoors),
     0,

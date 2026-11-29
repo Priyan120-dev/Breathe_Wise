@@ -67,7 +67,13 @@ describe('API Route Handlers', () => {
           currentUsAqi: 185,
           hourlySummary: [
             { hourLabel: '08:00', usAqi: 185, suitability: 'avoid', temperatureC: 10, windKmh: 4 },
-            { hourLabel: '13:00', usAqi: 105, suitability: 'caution', temperatureC: 16, windKmh: 9 },
+            {
+              hourLabel: '13:00',
+              usAqi: 105,
+              suitability: 'caution',
+              temperatureC: 16,
+              windKmh: 9,
+            },
           ],
           bestWindow: '13:00–14:00',
           worstWindow: '08:00–09:00',

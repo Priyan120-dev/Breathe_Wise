@@ -210,6 +210,28 @@ export function HabitTrackerView(): React.ReactElement {
           })}
         </svg>
 
+        {/* Accessible screen-reader & high-contrast data table alternative */}
+        <div className="sr-only">
+          <table aria-label="7-day completed habits data">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Completed Habits</th>
+              </tr>
+            </thead>
+            <tbody>
+              {weeklyCounts.map((day) => (
+                <tr key={day.date}>
+                  <td>{day.date}</td>
+                  <td>
+                    {day.count} of {DEFAULT_HABITS.length} habits
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
         <p className="mt-2 text-xs text-[var(--text-muted)]">
           Notice: Counts and Relative Exposure Index (REI) estimates are indicative comparisons, not
           scientific measurements. All data stays in your browser&apos;s localStorage.

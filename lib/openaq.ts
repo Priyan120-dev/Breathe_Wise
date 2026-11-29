@@ -5,6 +5,7 @@ import type { StationReading } from '@/types';
 
 const OPENAQ_TIMEOUT_MS = 8000;
 const STATION_CACHE_TTL_MS = 15 * 60 * 1000;
+const MAX_STATIONS_PROBED = 10;
 
 interface StationCacheEntry {
   value: StationReading | null;
@@ -122,7 +123,8 @@ export async function fetchNearestOpenAqStation(
       return (a.distance ?? Infinity) - (b.distance ?? Infinity);
     });
 
-    for (const loc of locs) {
+    const candidateLocs = locs.slice(0, MAX_STATIONS_PROBED);
+    for (const loc of candidateLocs) {
       const pm25Sensor = loc.sensors?.find(
         (s) => s.parameter.id === 2 || s.parameter.name.toLowerCase() === 'pm25',
       );

@@ -53,7 +53,7 @@ export function AppShell({ children }: { children: React.ReactNode }): React.Rea
           <p className="mt-0.5 pl-[44px] text-xs text-[var(--text-muted)]">Urban Air Assistant</p>
         </div>
 
-        <nav className="mt-6 flex-1 space-y-1">
+        <nav aria-label="Desktop navigation" className="mt-6 flex-1 space-y-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;
@@ -86,15 +86,12 @@ export function AppShell({ children }: { children: React.ReactNode }): React.Rea
             <UserCog className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               Profile
-              {profile.sensitivities.length > 0 ? ` (${profile.sensitivities.length} sensitive)` : ''}
+              {profile.sensitivities.length > 0
+                ? ` (${profile.sensitivities.length} sensitive)`
+                : ''}
             </span>
           </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="w-full justify-start"
-            onClick={toggleTheme}
-          >
+          <Button variant="ghost" size="sm" className="w-full justify-start" onClick={toggleTheme}>
             {theme === 'dark' ? (
               <Sun className="h-4 w-4 shrink-0" aria-hidden="true" />
             ) : (
@@ -133,12 +130,7 @@ export function AppShell({ children }: { children: React.ReactNode }): React.Rea
             >
               <UserCog className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-label="Toggle color theme"
-              onClick={toggleTheme}
-            >
+            <Button variant="ghost" size="sm" aria-label="Toggle color theme" onClick={toggleTheme}>
               {theme === 'dark' ? (
                 <Sun className="h-4 w-4" aria-hidden="true" />
               ) : (

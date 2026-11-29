@@ -17,7 +17,10 @@ export class InMemoryRateLimiter {
     this.windowMs = windowMs;
   }
 
-  check(key: string, nowMs = Date.now()): { allowed: boolean; remaining: number; retryAfterSec: number } {
+  check(
+    key: string,
+    nowMs = Date.now(),
+  ): { allowed: boolean; remaining: number; retryAfterSec: number } {
     const cutoff = nowMs - this.windowMs;
     const entry = this.store.get(key);
     const valid = entry ? entry.timestamps.filter((t) => t > cutoff) : [];

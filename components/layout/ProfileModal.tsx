@@ -3,7 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import { Button, Modal } from '@/components/ui';
 import { useBreatheWise } from '@/components/providers/BreatheWiseContext';
-import type { BudgetLevel, CommuteMode, HomeType, HouseholdProfile, SensitivityGroup } from '@/types';
+import type {
+  BudgetLevel,
+  CommuteMode,
+  HomeType,
+  HouseholdProfile,
+  SensitivityGroup,
+} from '@/types';
 
 const SENSITIVITY_OPTIONS: Array<{ id: SensitivityGroup; label: string }> = [
   { id: 'child', label: 'Children in household' },
@@ -191,9 +197,7 @@ export function ProfileModal(): React.ReactElement | null {
                 <input
                   type="checkbox"
                   checked={draft.hasPurifier}
-                  onChange={(e) =>
-                    setDraft((prev) => ({ ...prev, hasPurifier: e.target.checked }))
-                  }
+                  onChange={(e) => setDraft((prev) => ({ ...prev, hasPurifier: e.target.checked }))}
                   className="h-4 w-4 accent-[var(--accent)]"
                 />
                 <span className="text-sm">We already have a HEPA air purifier</span>
@@ -224,7 +228,11 @@ export function ProfileModal(): React.ReactElement | null {
           </Button>
           <div className="flex gap-2">
             {step > 1 && (
-              <Button variant="secondary" size="sm" onClick={() => setStep((s) => (s === 3 ? 2 : 1))}>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
+              >
                 Back
               </Button>
             )}

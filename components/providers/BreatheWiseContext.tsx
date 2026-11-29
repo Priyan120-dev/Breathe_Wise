@@ -246,36 +246,57 @@ export function BreatheWiseProvider({
     setTheme('system');
   }, []);
 
-  return (
-    <BreatheWiseContext.Provider
-      value={{
-        location,
-        recentCities,
-        profile,
-        aqiData,
-        loadingAqi,
-        aqiError,
-        stationConfigured,
-        stationData,
-        loadingStation,
-        stationError,
-        stationComparison,
-        aqiScale,
-        theme,
-        profileModalOpen,
-        setProfileModalOpen,
-        selectLocation,
-        updateProfile,
-        setAqiScale,
-        toggleTheme,
-        refreshAqi,
-        refreshStation,
-        resetAllData,
-      }}
-    >
-      {children}
-    </BreatheWiseContext.Provider>
+  const contextValue = useMemo<BreatheWiseContextValue>(
+    () => ({
+      location,
+      recentCities,
+      profile,
+      aqiData,
+      loadingAqi,
+      aqiError,
+      stationConfigured,
+      stationData,
+      loadingStation,
+      stationError,
+      stationComparison,
+      aqiScale,
+      theme,
+      profileModalOpen,
+      setProfileModalOpen,
+      selectLocation,
+      updateProfile,
+      setAqiScale,
+      toggleTheme,
+      refreshAqi,
+      refreshStation,
+      resetAllData,
+    }),
+    [
+      location,
+      recentCities,
+      profile,
+      aqiData,
+      loadingAqi,
+      aqiError,
+      stationConfigured,
+      stationData,
+      loadingStation,
+      stationError,
+      stationComparison,
+      aqiScale,
+      theme,
+      profileModalOpen,
+      selectLocation,
+      updateProfile,
+      setAqiScale,
+      toggleTheme,
+      refreshAqi,
+      refreshStation,
+      resetAllData,
+    ],
   );
+
+  return <BreatheWiseContext.Provider value={contextValue}>{children}</BreatheWiseContext.Provider>;
 }
 
 export function useBreatheWise(): BreatheWiseContextValue {

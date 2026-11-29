@@ -1,7 +1,12 @@
+import type { Metadata } from 'next';
 import React from 'react';
 import { Logo } from '@/components/brand/Logo';
 import { Card } from '@/components/ui';
 import { REI_DISCLAIMER } from '@/lib/rei';
+
+export const metadata: Metadata = {
+  title: 'About, Data Sources & Methodology',
+};
 
 export default function AboutPage(): React.ReactElement {
   return (
@@ -9,7 +14,9 @@ export default function AboutPage(): React.ReactElement {
       <div className="flex items-center gap-3">
         <Logo variant="mark" size={40} decorative />
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">About, Data Sources &amp; Methodology</h1>
+          <h1 className="text-2xl font-bold tracking-tight">
+            About, Data Sources &amp; Methodology
+          </h1>
           <p className="text-sm text-[var(--text-muted)]">
             How BreatheWise combines deterministic rules with grounded AI—and what its limits are.
           </p>
@@ -20,11 +27,16 @@ export default function AboutPage(): React.ReactElement {
         <h2 className="text-base font-semibold">1. Rules Decide, AI Explains</h2>
         <p className="mt-1.5 text-sm text-[var(--text-muted)]">
           BreatheWise uses a deterministic Rules Engine to classify every forecast hour into{' '}
-          <strong>Good</strong>, <strong>Caution</strong>, or <strong>Avoid</strong> based on US
-          AQI thresholds and your household&apos;s sensitivity profile. When Gemini is configured, it
-          receives only verified JSON context to personalize explanations—it never invents
-          readings, forecasts, or unverified emission savings. If AI is unavailable, every feature
-          falls back cleanly to rule-based guidance.
+          <strong>Good</strong>, <strong>Caution</strong>, or <strong>Avoid</strong> based on US AQI
+          thresholds and your household&apos;s sensitivity profile. When Gemini is configured, it
+          receives only verified JSON context to personalize explanations—it never invents readings,
+          forecasts, or unverified emission savings. If AI is unavailable, every feature falls back
+          cleanly to rule-based guidance.
+        </p>
+        <p className="mt-2 text-xs text-[var(--text-muted)] border-t border-[var(--border)] pt-2">
+          <strong>Household &amp; Community Sharing:</strong> Action plans and toolkit guides can be
+          shared with family members, neighborhood carpools, or school groups to coordinate outdoor
+          recess timings and collective idle-reduction during winter smog episodes.
         </p>
       </Card>
 
@@ -34,7 +46,8 @@ export default function AboutPage(): React.ReactElement {
           <li>
             <strong>Air Quality:</strong> Open-Meteo Air Quality API, powered by Copernicus
             Atmosphere Monitoring Service (CAMS) atmospheric models. Modelled grid data can differ
-            from street-level monitoring stations, especially near busy roads or local smoke sources.
+            from street-level monitoring stations, especially near busy roads or local smoke
+            sources.
           </li>
           <li>
             <strong>Weather:</strong> Open-Meteo Forecast API (temperature, humidity, wind speed,

@@ -14,7 +14,7 @@ export function HourlyChart({
 }): React.ReactElement {
   const [showTable, setShowTable] = useState(false);
   const slice = hourly.slice(0, 24);
-  const values = slice.map((h) => (scale === 'us' ? h.usAqi ?? 0 : h.europeanAqi ?? 0));
+  const values = slice.map((h) => (scale === 'us' ? (h.usAqi ?? 0) : (h.europeanAqi ?? 0)));
   const maxVal = Math.max(100, ...values);
 
   return (
@@ -43,7 +43,13 @@ export function HourlyChart({
           className="h-48 w-full min-w-[520px]"
         >
           <defs>
-            <pattern id="pat-caution" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <pattern
+              id="pat-caution"
+              width="6"
+              height="6"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
               <rect width="6" height="6" fill="#d97706" fillOpacity="0.25" />
               <line x1="0" y1="0" x2="0" y2="6" stroke="#b45309" strokeWidth="2" />
             </pattern>
@@ -54,7 +60,7 @@ export function HourlyChart({
           </defs>
 
           {slice.map((point, i) => {
-            const val = scale === 'us' ? point.usAqi ?? 0 : point.europeanAqi ?? 0;
+            const val = scale === 'us' ? (point.usAqi ?? 0) : (point.europeanAqi ?? 0);
             const barH = Math.max(8, Math.round((val / maxVal) * 130));
             const x = 12 + i * 29;
             const y = 150 - barH;
@@ -121,7 +127,7 @@ export function HourlyChart({
                 <tr key={point.time}>
                   <td className="px-3 py-2 font-mono-num">{point.hourLabel}</td>
                   <td className="px-3 py-2 font-mono-num">
-                    {scale === 'us' ? point.usAqi ?? '—' : point.europeanAqi ?? '—'}
+                    {scale === 'us' ? (point.usAqi ?? '—') : (point.europeanAqi ?? '—')}
                   </td>
                   <td className="px-3 py-2">
                     <SuitabilityBadge level={point.suitability} compact />

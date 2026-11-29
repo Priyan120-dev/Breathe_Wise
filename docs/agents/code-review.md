@@ -1,15 +1,17 @@
 # Code Review & Optimization Report — BreatheWise
 
 **Role:** Code Reviewer & Optimizer (sequential review phase)  
-**Date:** 2026-11-29  
+**Date:** 2026-11-29
 
 ## 1. Code Quality & Architecture Check
+
 - **TypeScript Strictness**: `strict: true` and `noUncheckedIndexedAccess: true` enabled; `tsc --noEmit` passes with 0 errors.
 - **Zero `any` Policy**: Enforced via `@typescript-eslint/no-explicit-any: "error"` in `eslint.config.mjs`; `npm run lint` passes with 0 warnings/errors.
 - **Single Source of Truth**: All US AQI thresholds, weights (`1..6`), and category metadata live in `lib/aqi.ts`. Rules logic is pure and centralized in `lib/rules-engine.ts`.
 - **Shared Helpers**: Route error formatting and byte-limited JSON parsing are centralized in `lib/api-helpers.ts` to avoid duplication across `/api/geocode`, `/api/aqi`, `/api/plan`, and `/api/chat`.
 
 ## 2. Performance & Bundle Analysis (`next build`)
+
 - **First Load JS shared by all**: `103 kB`
 - **Per-route First Load JS**: `104 kB` (`/_not-found`) to `128 kB` (`/`)
 - **Optimizations applied**:
@@ -18,6 +20,7 @@
   - Used lightweight custom SVG charts (`HourlyChart`, `HabitTrackerView`) instead of heavy charting libraries.
 
 ## 3. Final Code Review & Fixes Applied (Agent E)
+
 - **Unused Dependency Removed**: Uninstalled unused `leaflet` (`^2.0.0-beta.5`) from `package.json` and `package-lock.json` (zero imports or references anywhere in the codebase).
 - **Modal Accessibility (`components/ui/index.tsx`)**: Added `Tab` / `Shift+Tab` focus trapping inside `Modal` alongside `Escape`-key closing and focus restoration, matching the WCAG 2.2 AA modal claims in `README.md`.
 - **Stale Modal Draft State Fix (`components/layout/ProfileModal.tsx`)**: Synced `draft` and `step` with the latest `profile` from `BreatheWiseContext` whenever `profileModalOpen` opens, preventing stale form state after `localStorage` hydration or `/tracker` data reset.

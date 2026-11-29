@@ -207,7 +207,8 @@ export function rankCommuteOptions(
       exposureTradeoff:
         'Minimal outdoor time (~5 min). Set cabin AC/heat to recirculate to reduce PM2.5 entry.',
       environmentalBenefit: 'Consolidates multiple solo commutes into one vehicle.',
-      accessibilityNote: 'Door-to-door option suitable for children, older adults, and mobility needs.',
+      accessibilityNote:
+        'Door-to-door option suitable for children, older adults, and mobility needs.',
       estimatedOutdoorMinutes: 5,
     },
     {
@@ -217,7 +218,8 @@ export function rankCommuteOptions(
       suitability: suit === 'avoid' ? 'caution' : 'good',
       rank: 4,
       exposureTradeoff: 'Shifts errands out of morning/evening inversion peaks.',
-      environmentalBenefit: 'Fewer cold-starts and zero idling reduce concentrated neighborhood exhaust.',
+      environmentalBenefit:
+        'Fewer cold-starts and zero idling reduce concentrated neighborhood exhaust.',
       accessibilityNote: 'Works with any transport mode.',
       estimatedOutdoorMinutes: 20,
     },
@@ -254,10 +256,7 @@ export function rankCommuteOptions(
   return options.sort((a, b) => a.rank - b.rank);
 }
 
-export function buildInversionNote(
-  windKmh: number | null,
-  tempC: number | null,
-): string | null {
+export function buildInversionNote(windKmh: number | null, tempC: number | null): string | null {
   if (typeof windKmh === 'number' && windKmh < 8) {
     return 'Calm winds (< 8 km/h) can slow pollutant dispersion. In winter, cold air trapped near the ground (temperature inversion) often holds smoke and traffic exhaust close to street level.';
   }
@@ -277,9 +276,7 @@ export function runRulesEngine(
   comparison?: SourceComparison,
 ): RulesEngineOutput {
   const useStationCaution =
-    comparison?.status === 'differ' &&
-    comparison.stationHigher &&
-    comparison.stationPm2_5 !== null;
+    comparison?.status === 'differ' && comparison.stationHigher && comparison.stationPm2_5 !== null;
 
   const effectiveCurrentAqi = useStationCaution
     ? Math.max(currentUsAqi, pm25ToApproxUsAqi(comparison.stationPm2_5!))
@@ -358,7 +355,9 @@ export function buildDeterministicPlan(
             ? `Modeled AQI is ${Math.round(commuteAqi)}. Use side streets away from busy traffic and keep brisk walking moderate.`
             : `Modeled AQI is ${Math.round(commuteAqi)}. Good conditions for walking, cycling, or transit.`,
       indoorAlternative:
-        commuteSuit === 'avoid' ? 'If remote work is possible today, shifting to WFH avoids morning peak exposure.' : undefined,
+        commuteSuit === 'avoid'
+          ? 'If remote work is possible today, shifting to WFH avoids morning peak exposure.'
+          : undefined,
     },
     {
       timeRange: best ? `${best.startHour}–${best.endHour}` : '12:00–14:00',

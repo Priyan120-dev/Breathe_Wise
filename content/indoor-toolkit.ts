@@ -7,7 +7,8 @@ export const INDOOR_TOOLKIT_ITEMS: readonly IndoorToolkitItem[] = [
     category: 'ventilation',
     budget: 'free',
     concerns: ['pm25', 'smog', 'general'],
-    summary: 'Open windows only during lower-AQI hours; keep tightly sealed during winter smog peaks.',
+    summary:
+      'Open windows only during lower-AQI hours; keep tightly sealed during winter smog peaks.',
     steps: [
       'Check the hourly AQI chart for the lowest 1–2 hour window (often midday/early afternoon when mixing improves).',
       'Cross-ventilate briefly for 10–15 minutes when outdoor air is Good or Moderate, then close up before evening peaks.',
@@ -33,7 +34,8 @@ export const INDOOR_TOOLKIT_ITEMS: readonly IndoorToolkitItem[] = [
     category: 'cleaning',
     budget: 'free',
     concerns: ['pm25', 'general'],
-    summary: 'Dry sweeping and feather dusting re-suspend settled fine dust back into breathing height.',
+    summary:
+      'Dry sweeping and feather dusting re-suspend settled fine dust back into breathing height.',
     steps: [
       'Use a damp microfiber cloth on tables, window sills, and electronics.',
       'Damp-mop hard floors rather than sweeping with a dry broom.',
@@ -58,7 +60,8 @@ export const INDOOR_TOOLKIT_ITEMS: readonly IndoorToolkitItem[] = [
     category: 'filtration',
     budget: 'low',
     concerns: ['pm25', 'smog'],
-    summary: 'A well-studied, low-cost way to reduce indoor fine particles when commercial purifiers are out of reach.',
+    summary:
+      'A well-studied, low-cost way to reduce indoor fine particles when commercial purifiers are out of reach.',
     steps: [
       'Tape a 20×20-inch MERV-13 furnace filter (or 4 filters in a cube) securely to the intake side of a standard UL/CE-listed box fan.',
       'Ensure the fan airflow arrow points away from the filter and seal all gaps with painter’s or duct tape.',
@@ -72,13 +75,15 @@ export const INDOOR_TOOLKIT_ITEMS: readonly IndoorToolkitItem[] = [
     category: 'filtration',
     budget: 'medium',
     concerns: ['pm25', 'smog', 'general'],
-    summary: 'Mechanical True-HEPA (H13/H14) filtration captures fine PM2.5 without producing ozone.',
+    summary:
+      'Mechanical True-HEPA (H13/H14) filtration captures fine PM2.5 without producing ozone.',
     steps: [
       'Match the purifier’s Clean Air Delivery Rate (CADR) to your bedroom or living room square footage.',
       'Run continuously on medium or auto mode during smog episodes with doors and windows closed.',
       'Replace pre-filters and HEPA cartridges on schedule; vacuuming a disposable HEPA filter damages the fibers.',
     ],
-    cautionNote: 'Avoid devices marketed with "ozone", "plasma", or "ionizer" modes unless certified zero-ozone.',
+    cautionNote:
+      'Avoid devices marketed with "ozone", "plasma", or "ionizer" modes unless certified zero-ozone.',
   },
   {
     id: 'mask-fit-guide',
@@ -86,7 +91,8 @@ export const INDOOR_TOOLKIT_ITEMS: readonly IndoorToolkitItem[] = [
     category: 'habits',
     budget: 'low',
     concerns: ['pm25', 'smog'],
-    summary: 'Cloth and loose surgical masks do not seal against fine PM2.5; a snug N95/FFP2 respirator does.',
+    summary:
+      'Cloth and loose surgical masks do not seal against fine PM2.5; a snug N95/FFP2 respirator does.',
     steps: [
       'Choose an N95, KN95, or FFP2 respirator without an exhaust valve if protecting others too.',
       'Press the nose wire firmly and check that air does not leak around the cheeks or chin.',
@@ -99,7 +105,8 @@ export const INDOOR_TOOLKIT_ITEMS: readonly IndoorToolkitItem[] = [
     category: 'habits',
     budget: 'low',
     concerns: ['general'],
-    summary: 'Honest science check: typical houseplants do not meaningfully clean indoor PM2.5 or smog.',
+    summary:
+      'Honest science check: typical houseplants do not meaningfully clean indoor PM2.5 or smog.',
     steps: [
       'Enjoy houseplants for wellbeing, but do not rely on them instead of ventilation timing or HEPA filtration.',
       'Avoid overwatering soil, which can encourage indoor mold spores.',
@@ -116,7 +123,8 @@ export const DEFAULT_HABITS: readonly HabitDefinition[] = [
     title: 'Took transit, carpooled, or combined errands',
     category: 'commute',
     description: 'Skipped a solo car trip during elevated pollution hours.',
-    reiImpactNote: 'Reduces local tailpipe emissions and avoids peak roadside exposure when timed well.',
+    reiImpactNote:
+      'Reduces local tailpipe emissions and avoids peak roadside exposure when timed well.',
   },
   {
     id: 'window-timing',

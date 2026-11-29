@@ -123,9 +123,7 @@ export function CitySearch(): React.ReactElement {
             aria-autocomplete="list"
             aria-expanded={open}
             aria-controls={listboxId}
-            aria-activedescendant={
-              activeIndex >= 0 ? `${listboxId}-opt-${activeIndex}` : undefined
-            }
+            aria-activedescendant={activeIndex >= 0 ? `${listboxId}-opt-${activeIndex}` : undefined}
             placeholder="Search city (e.g., Lahore, Delhi, Beijing, London)..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -144,7 +142,9 @@ export function CitySearch(): React.ReactElement {
                 <li className="px-3 py-2 text-xs text-[var(--text-muted)]">Searching...</li>
               )}
               {!loading && results.length === 0 && (
-                <li className="px-3 py-2 text-xs text-[var(--text-muted)]">No matching cities found.</li>
+                <li className="px-3 py-2 text-xs text-[var(--text-muted)]">
+                  No matching cities found.
+                </li>
               )}
               {results.map((item, idx) => {
                 const isActive = idx === activeIndex;
@@ -159,7 +159,9 @@ export function CitySearch(): React.ReactElement {
                       handleSelect(item);
                     }}
                     className={`flex min-h-[44px] cursor-pointer items-center justify-between px-3 py-2 text-sm ${
-                      isActive ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'hover:bg-[var(--surface-muted)]'
+                      isActive
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'hover:bg-[var(--surface-muted)]'
                     }`}
                   >
                     <span className="flex items-center gap-2">

@@ -37,9 +37,7 @@ async function main() {
   const parsed = parseEnvFile(envPath);
   const geminiKey = process.env.GEMINI_API_KEY?.trim() || parsed.vars.GEMINI_API_KEY || '';
   const model = process.env.GEMINI_MODEL?.trim() || parsed.vars.GEMINI_MODEL || 'gemini-2.5-flash';
-  const grokKeyPresent = Boolean(
-    process.env.GROK_API_KEY?.trim() || parsed.vars.GROK_API_KEY,
-  );
+  const grokKeyPresent = Boolean(process.env.GROK_API_KEY?.trim() || parsed.vars.GROK_API_KEY);
 
   const summary = {
     envLocalExists: parsed.exists,
@@ -79,9 +77,7 @@ async function main() {
     );
   } catch (err) {
     const status =
-      typeof err === 'object' && err !== null && 'status' in err
-        ? Number(err.status)
-        : undefined;
+      typeof err === 'object' && err !== null && 'status' in err ? Number(err.status) : undefined;
     const rawMsg = err instanceof Error ? err.message : 'Unknown error';
     const sanitizedError = rawMsg.replace(/AIza[0-9A-Za-z_-]+/g, '[REDACTED]').slice(0, 200);
     console.log(

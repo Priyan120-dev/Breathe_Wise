@@ -1,7 +1,9 @@
 # BreatheWise Architecture
 
 ## 1. Product Scope & Core Concept
+
 BreatheWise is an urban air quality assistant built for **PromptWars Challenge 6: Urban Air Quality Assistant**. It helps families and communities navigate severe winter smog and urban air pollution through:
+
 - **Deterministic Rules Engine**: Converts hourly air-quality + weather forecasts and a household profile into per-hour outdoor suitability (`Good` / `Caution` / `Avoid`), best/worst outdoor windows, ventilation advice windows, and ranked commute/activity actions.
 - **Grounded AI Explanation Layer (Gemini, server-side)**: Receives ONLY structured JSON context (verified readings, timestamps, source, household profile, rules-engine output) and returns zod-validated JSON. Personalizes wording, explains why, and answers chat questions without fabricating readings, forecasts, or unverified impact numbers.
 - **Relative Exposure Index (REI)**: Computes `sum over hours of (minutes outdoors / 60 * category weight)` with weights `Good=1, Moderate=2, Unhealthy-for-sensitive=3, Unhealthy=4, Very unhealthy=5, Hazardous=6` based on US AQI categories. Compares "Your usual day" vs "Suggested day" as an indicative relative estimate.
@@ -45,23 +47,29 @@ flowchart LR
   api/
     geocode/route.ts         # GET ?q=... -> Open-Meteo Geocoding (cached, validated)
     aqi/route.ts             # GET ?lat=...&lon=... -> Parallel AQ + Weather + Rules Engine
+    station/route.ts         # GET ?lat=...&lon=... -> Optional OpenAQ v3 ground-station PM2.5 check
     plan/route.ts            # POST -> Rules Engine + Gemini personalized narration (rate-limited)
     chat/route.ts            # POST -> Grounded Q&A with prompt-injection defenses (rate-limited)
 /components
   ui/                        # Reusable accessible primitives (Button, Card, Badge, Tabs, Modal, Skeleton, Toast, Combobox)
+  brand/                     # Logo (Exposure Dial SVG brand mark)
   layout/                    # AppShell (Sidebar desktop, BottomNav mobile, Header, ThemeToggle, ProfileModal)
-  dashboard/                 # CitySearch, HeroAqiCard, PollutantGrid, HourlyChart, WeatherCard, DataSourceFooter
-  planner/                   # DailyPlannerView, ReiComparisonCard, TimelineSlot
-  toolkit/                   # IndoorToolkitView, VentilationBanner
-  commute/                   # CommuteView, CommuteOptionCard
+  providers/                 # BreatheWiseContext (location, profile, AQI, station confidence state)
+  dashboard/                 # CitySearch, DashboardView, AirQualityMap, DataConfidenceCard, HourlyChart
+  planner/                   # DailyPlannerView
+  toolkit/                   # IndoorToolkitView
+  commute/                   # CommuteView
   assistant/                 # ChatAssistantView
-  tracker/                   # HabitTrackerView, WeeklySummaryChart
+  tracker/                   # HabitTrackerView
 /lib
+  api-helpers.ts             # Shared jsonError and byte-capped readJsonBodyWithLimit helpers
   aqi.ts                     # Single source of truth for US AQI & European AQI categories, weights, patterns
   rules-engine.ts            # Pure deterministic rules engine (suitability, windows, ventilation, commute ranking)
   rei.ts                     # Transparent Relative Exposure Index (REI) calculator & assumptions
   validation.ts              # All zod schemas (API requests, Open-Meteo responses, Gemini JSON outputs)
   openmeteo.ts               # Open-Meteo client with AbortController timeout, GET retries, TTL cache, deduplication
+  openaq.ts                  # Optional OpenAQ v3 client with AbortController timeout & TTL cache
+  source-comparison.ts       # CAMS vs OpenAQ PM2.5 data-confidence comparison heuristics
   demo-data.ts               # Representative winter-smog demo dataset (clearly badged not live)
   gemini.ts                  # Server-side @google/genai client with timeout & fallback
   prompts.ts                 # Injection-resistant prompt builder with untrusted data delimiters

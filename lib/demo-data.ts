@@ -25,15 +25,15 @@ export function buildDemoAqiPayload(
 
   // Realistic winter-smog diurnal curve: high morning/night inversion, lower midday dip
   const curve = [
-    185, 195, 205, 190, 175, 165, 170, 188, 196, 172, 148, 128,
-    112, 105, 108, 118, 138, 162, 184, 202, 214, 210, 198, 190,
+    185, 195, 205, 190, 175, 165, 170, 188, 196, 172, 148, 128, 112, 105, 108, 118, 138, 162, 184,
+    202, 214, 210, 198, 190,
   ];
 
   const hourly: HourlyPoint[] = Array.from({ length: 48 }, (_, idx) => {
     const dt = new Date(baseHour.getTime() + idx * 3600_000);
     const hourOfDay = dt.getHours();
     const usAqi = curve[hourOfDay % 24] ?? 165;
-    const pm25 = Math.round((usAqi * 0.52) * 10) / 10;
+    const pm25 = Math.round(usAqi * 0.52 * 10) / 10;
     const windKmh = hourOfDay >= 11 && hourOfDay <= 15 ? 9.5 : 4.2;
     const tempC = hourOfDay >= 11 && hourOfDay <= 16 ? 16 : 8;
 

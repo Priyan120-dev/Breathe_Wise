@@ -4,7 +4,10 @@ import { BreatheWiseProvider } from '@/components/providers/BreatheWiseContext';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'BreatheWise — Urban Air Quality Assistant',
+  title: {
+    default: 'BreatheWise — Urban Air Quality Assistant',
+    template: '%s — BreatheWise',
+  },
   description:
     'Navigate winter smog and urban air pollution with deterministic rules, grounded AI planning, indoor air toolkits, and sustainable commute choices.',
 };

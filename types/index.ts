@@ -27,12 +27,7 @@ export interface LocationPoint {
 }
 
 export type UsAqiCategoryKey =
-  | 'good'
-  | 'moderate'
-  | 'sensitive'
-  | 'unhealthy'
-  | 'very_unhealthy'
-  | 'hazardous';
+  'good' | 'moderate' | 'sensitive' | 'unhealthy' | 'very_unhealthy' | 'hazardous';
 
 export type SuitabilityLevel = 'good' | 'caution' | 'avoid';
 
@@ -178,12 +173,7 @@ export interface ReiComparison {
 }
 
 export type FallbackReason =
-  | 'missing_key'
-  | 'http_error'
-  | 'timeout'
-  | 'schema_error'
-  | 'rate_limit'
-  | 'unknown';
+  'missing_key' | 'http_error' | 'timeout' | 'schema_error' | 'rate_limit' | 'unknown';
 
 export interface PlanResponse {
   isFallback: boolean;

@@ -143,4 +143,40 @@ describe('Component & Accessibility tests', () => {
     const results = await axe(container);
     expect(results.violations).toEqual([]);
   });
+
+  it('ChatAssistantView handles success response and appends assistant message', async () => {
+    const user = userEvent.setup();
+    const demo = buildDemoAqiPayload();
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('/api/chat')) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              isFallback: false,
+              badgeLabel: 'Grounded AI assistant',
+              reply: 'Air quality in your area is clean right now; great for outdoor walks.',
+              actionBullets: ['Ventilate for 15 minutes.'],
+            }),
+            { status: 200 },
+          ),
+        );
+      }
+      return Promise.resolve(new Response(JSON.stringify(demo), { status: 200 }));
+    });
+
+    render(
+      <BreatheWiseProvider>
+        <ChatAssistantView />
+      </BreatheWiseProvider>,
+    );
+
+    const input = screen.getByLabelText(/Ask BreatheWise assistant/i);
+    await user.type(input, 'Is it safe to walk?');
+    await user.click(screen.getByRole('button', { name: /Send/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Air quality in your area is clean right now/i)).toBeInTheDocument();
+    });
+  });
 });

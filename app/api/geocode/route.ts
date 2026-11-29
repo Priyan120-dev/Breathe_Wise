@@ -17,6 +17,10 @@ export async function GET(request: Request): Promise<NextResponse> {
     const results = await searchCities(parsed.data.q);
     return NextResponse.json({ results });
   } catch {
-    return jsonError(502, 'UPSTREAM_UNAVAILABLE', 'City search service is temporarily unavailable.');
+    return jsonError(
+      502,
+      'UPSTREAM_UNAVAILABLE',
+      'City search service is temporarily unavailable.',
+    );
   }
 }

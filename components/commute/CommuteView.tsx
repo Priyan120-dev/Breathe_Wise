@@ -11,10 +11,12 @@ export function CommuteView(): React.ReactElement {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Smart Commute &amp; Sustainable Choices</h1>
+        <h1 className="text-2xl font-bold tracking-tight">
+          Smart Commute &amp; Sustainable Choices
+        </h1>
         <p className="text-sm text-[var(--text-muted)]">
-          Ranked by our deterministic rules engine balancing your personal exposure and local
-          urban emissions—without invented savings claims.
+          Ranked by our deterministic rules engine balancing your personal exposure and local urban
+          emissions—without invented savings claims.
         </p>
       </div>
 
@@ -49,7 +51,10 @@ export function CommuteView(): React.ReactElement {
                 </div>
                 <div className="rounded-lg bg-[var(--surface-muted)] p-3">
                   <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
-                    <Leaf className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+                    <Leaf
+                      className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400"
+                      aria-hidden="true"
+                    />
                     Environmental Benefit
                   </p>
                   <p className="mt-1 text-xs">{opt.environmentalBenefit}</p>

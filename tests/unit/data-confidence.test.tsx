@@ -116,7 +116,9 @@ describe('compareSources & Data Confidence', () => {
 
   it('/api/station hides gracefully when OPENAQ_API_KEY is unset and parses mocked OpenAQ v3', async () => {
     vi.stubEnv('OPENAQ_API_KEY', '');
-    const unconf = await getStation(new Request('http://localhost/api/station?lat=31.55&lon=74.34'));
+    const unconf = await getStation(
+      new Request('http://localhost/api/station?lat=31.55&lon=74.34'),
+    );
     expect(unconf.status).toBe(200);
     expect(await unconf.json()).toEqual({ configured: false, station: null });
 
@@ -166,7 +168,9 @@ describe('compareSources & Data Confidence', () => {
       const url = typeof input === 'string' ? input : input.toString();
       if (url.includes('/api/station')) {
         return Promise.resolve(
-          new Response(JSON.stringify({ configured: true, station: freshStation }), { status: 200 }),
+          new Response(JSON.stringify({ configured: true, station: freshStation }), {
+            status: 200,
+          }),
         );
       }
       if (url.includes('/api/chat')) {

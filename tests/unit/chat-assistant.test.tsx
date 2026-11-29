@@ -188,7 +188,9 @@ describe('AI Assistant (/api/chat & ChatAssistantView) regression tests', () => 
     expect(schemaRes.fallbackReason).toBe('schema_error');
     expect(schemaRes.badgeLabel).toContain('Response failed validation');
 
-    generateContentMock.mockRejectedValueOnce(Object.assign(new Error('Forbidden'), { status: 403 }));
+    generateContentMock.mockRejectedValueOnce(
+      Object.assign(new Error('Forbidden'), { status: 403 }),
+    );
     const forbiddenRes = await generateChatReplyWithFallback({
       message: 'Should I open windows?',
       history: [],
@@ -197,7 +199,9 @@ describe('AI Assistant (/api/chat & ChatAssistantView) regression tests', () => 
     expect(forbiddenRes.fallbackReason).toBe('http_error');
     expect(forbiddenRes.badgeLabel).toContain('AI service rejected request');
 
-    generateContentMock.mockRejectedValueOnce(Object.assign(new Error('Not Found'), { status: 404 }));
+    generateContentMock.mockRejectedValueOnce(
+      Object.assign(new Error('Not Found'), { status: 404 }),
+    );
     const notFoundRes = await generateChatReplyWithFallback({
       message: 'Should I open windows?',
       history: [],

@@ -1,11 +1,6 @@
 import { z } from 'zod';
 
-export const SensitivityGroupSchema = z.enum([
-  'child',
-  'older_adult',
-  'respiratory',
-  'pregnancy',
-]);
+export const SensitivityGroupSchema = z.enum(['child', 'older_adult', 'respiratory', 'pregnancy']);
 
 export const CommuteModeSchema = z.enum([
   'drive_solo',

@@ -1,9 +1,10 @@
 # QA & Testing Report — BreatheWise
 
 **Role:** Testing & QA Engineer (sequential review phase)  
-**Date:** 2026-11-29  
+**Date:** 2026-11-29
 
 ## 1. Automated Test Suite (`npm test` via Vitest)
+
 All **4 test files / 22 tests** pass:
 
 - `tests/unit/core.test.ts` (9 tests):
@@ -34,4 +35,5 @@ All **4 test files / 22 tests** pass:
   - `vitest-axe` zero violations on `AirQualityMap`.
 
 ## 2. Bug Found & Fixed During QA
+
 - `BreatheWiseContext.tsx` threw `TypeError: Cannot read properties of undefined (reading 'matches')` in jsdom when `window.matchMedia` was not defined before `BreatheWiseProvider` mounted. Fixed with defensive `typeof window.matchMedia === 'function'` guard and ordered `setupMatchMedia()` after `vi.restoreAllMocks()` in `views.test.tsx`.

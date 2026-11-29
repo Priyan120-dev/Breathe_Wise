@@ -26,7 +26,47 @@ export const AGREE_REL_DIFF_PCT = 25;
 
 function isMicrogramsPerCubicMeter(units: string): boolean {
   const normalized = units.trim().toLowerCase().replace(/\s+/g, '');
-  return normalized === 'µg/m³' || normalized === 'μg/m³' || normalized === 'ug/m3' || normalized === 'µg/m3';
+  return (
+    normalized === 'µg/m³' ||
+    normalized === 'μg/m³' ||
+    normalized === 'ug/m3' ||
+    normalized === 'µg/m3'
+  );
+}
+
+function validateStationForComparison(
+  station: StationReading | null | undefined,
+  nowMs: number,
+): { valid: true; stationVal: number; station: StationReading } | { valid: false; reason: string } {
+  if (!station) {
+    return { valid: false, reason: 'No nearby PM2.5 monitoring station data available.' };
+  }
+  if (
+    typeof station.pm2_5 !== 'number' ||
+    !Number.isFinite(station.pm2_5) ||
+    station.pm2_5 < 0 ||
+    !isMicrogramsPerCubicMeter(station.units)
+  ) {
+    return {
+      valid: false,
+      reason: 'Station reading has missing or incompatible units (requires µg/m³).',
+    };
+  }
+  if (station.distanceKm > MAX_STATION_DISTANCE_KM) {
+    return {
+      valid: false,
+      reason: `Nearest station is ${station.distanceKm} km away (beyond ${MAX_STATION_DISTANCE_KM} km limit).`,
+    };
+  }
+  const measuredMs = Date.parse(station.measuredAt);
+  const ageHours = Number.isFinite(measuredMs) ? (nowMs - measuredMs) / 3_600_000 : Infinity;
+  if (ageHours > MAX_STATION_AGE_HOURS || ageHours < -1) {
+    return {
+      valid: false,
+      reason: `Station reading is older than ${MAX_STATION_AGE_HOURS} hours.`,
+    };
+  }
+  return { valid: true, stationVal: Math.round(station.pm2_5 * 10) / 10, station };
 }
 
 /**
@@ -43,7 +83,8 @@ export function compareSources(
       ? Math.round(modelPm2_5 * 10) / 10
       : null;
 
-  if (!station) {
+  const stationValidation = validateStationForComparison(station, nowMs);
+  if (!stationValidation.valid) {
     return {
       status: 'model-only',
       modelPm2_5: validModel,
@@ -51,66 +92,14 @@ export function compareSources(
       absDiff: null,
       relDiffPct: null,
       stationHigher: false,
-      stationName: null,
-      distanceKm: null,
-      measuredAt: null,
-      reason: 'No nearby PM2.5 monitoring station data available.',
+      stationName: station?.stationName ?? null,
+      distanceKm: station?.distanceKm ?? null,
+      measuredAt: station?.measuredAt ?? null,
+      reason: stationValidation.reason,
     };
   }
 
-  if (
-    typeof station.pm2_5 !== 'number' ||
-    !Number.isFinite(station.pm2_5) ||
-    station.pm2_5 < 0 ||
-    !isMicrogramsPerCubicMeter(station.units)
-  ) {
-    return {
-      status: 'model-only',
-      modelPm2_5: validModel,
-      stationPm2_5: null,
-      absDiff: null,
-      relDiffPct: null,
-      stationHigher: false,
-      stationName: station.stationName,
-      distanceKm: station.distanceKm,
-      measuredAt: station.measuredAt,
-      reason: 'Station reading has missing or incompatible units (requires µg/m³).',
-    };
-  }
-
-  if (station.distanceKm > MAX_STATION_DISTANCE_KM) {
-    return {
-      status: 'model-only',
-      modelPm2_5: validModel,
-      stationPm2_5: null,
-      absDiff: null,
-      relDiffPct: null,
-      stationHigher: false,
-      stationName: station.stationName,
-      distanceKm: station.distanceKm,
-      measuredAt: station.measuredAt,
-      reason: `Nearest station is ${station.distanceKm} km away (beyond ${MAX_STATION_DISTANCE_KM} km limit).`,
-    };
-  }
-
-  const measuredMs = Date.parse(station.measuredAt);
-  const ageHours = Number.isFinite(measuredMs) ? (nowMs - measuredMs) / 3_600_000 : Infinity;
-  if (ageHours > MAX_STATION_AGE_HOURS || ageHours < -1) {
-    return {
-      status: 'model-only',
-      modelPm2_5: validModel,
-      stationPm2_5: null,
-      absDiff: null,
-      relDiffPct: null,
-      stationHigher: false,
-      stationName: station.stationName,
-      distanceKm: station.distanceKm,
-      measuredAt: station.measuredAt,
-      reason: `Station reading is older than ${MAX_STATION_AGE_HOURS} hours.`,
-    };
-  }
-
-  const stationVal = Math.round(station.pm2_5 * 10) / 10;
+  const { stationVal, station: validStation } = stationValidation;
   if (validModel === null) {
     return {
       status: 'model-only',
@@ -119,9 +108,9 @@ export function compareSources(
       absDiff: null,
       relDiffPct: null,
       stationHigher: false,
-      stationName: station.stationName,
-      distanceKm: station.distanceKm,
-      measuredAt: station.measuredAt,
+      stationName: validStation.stationName,
+      distanceKm: validStation.distanceKm,
+      measuredAt: validStation.measuredAt,
       reason: 'Modelled PM2.5 is unavailable for comparison.',
     };
   }
@@ -139,9 +128,9 @@ export function compareSources(
     absDiff,
     relDiffPct,
     stationHigher,
-    stationName: station.stationName,
-    distanceKm: station.distanceKm,
-    measuredAt: station.measuredAt,
+    stationName: validStation.stationName,
+    distanceKm: validStation.distanceKm,
+    measuredAt: validStation.measuredAt,
     reason: differs
       ? stationHigher
         ? `Station reads ${absDiff} µg/m³ (${relDiffPct}%) higher than the forecast model.`
