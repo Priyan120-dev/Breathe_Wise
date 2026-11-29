@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="public/logo-mark.svg" alt="BreatheWise Exposure Dial logo" width="48" height="48" />
+</p>
+
 # BreatheWise — Urban Air Quality Assistant
 
 > **PromptWars Challenge 6: Urban Air Quality Assistant**  
@@ -52,6 +56,7 @@ For full data contracts and folder layout, see [`docs/ARCHITECTURE.md`](docs/ARC
 1. **Location & Air Dashboard (`/`)**
    - Debounced city search autocomplete (ARIA 1.2 combobox in `components/dashboard/CitySearch.tsx`) + recent cities + optional explicit-click "Use my location" (coordinates rounded to 2 decimal places).
    - Interactive **Leaflet (`2.0.0-beta.5`, pure ESM)** air-quality map (`components/dashboard/AirQualityMap.tsx`), dynamically loaded (`ssr: false`) with OpenStreetMap raster tiles (`© OpenStreetMap contributors`), a `DivIcon` marker showing AQI number + category symbol/label, click-to-explore, and a keyboard-accessible coordinate form + `aria-live` summary. *(Note: OpenStreetMap public tiles are used for demo/dev; production-scale deployments should use a tile provider with an SLA.)*
+   - **Data Confidence Badge (`components/dashboard/DataConfidenceCard.tsx`, `/api/station`)**: Optional OpenAQ v3 ground-station PM2.5 check (`µg/m³` only, within `25 km` and `3 hours`) comparing Open-Meteo CAMS against the nearest station (`Sources agree`, `Sources differ`, `Model-only`). When a station reads higher, current-hour rules automatically adopt the more cautious reading. Gracefully hidden if `OPENAQ_API_KEY` is unset.
    - Current US AQI (with European AQI toggle), dominant pollutant, 6-pollutant breakdown (`PM2.5`, `PM10`, `NO₂`, `O₃`, `SO₂`, `CO`) with plain-language explanations, custom SVG hourly forecast chart (`components/dashboard/HourlyChart.tsx`) with non-color patterns + accessible data table, and weather/winter-inversion context.
    - Visible data source, `data as of` timestamp, last fetched time, refresh button, stale-data warning, skeleton loaders, and error retry.
 2. **Household Profile (`components/layout/ProfileModal.tsx`)**
@@ -93,8 +98,9 @@ For full data contracts and folder layout, see [`docs/ARCHITECTURE.md`](docs/ARC
    ```
    | Variable | Required | Default | Notes |
    | :--- | :--- | :--- | :--- |
-   | `GEMINI_API_KEY` | Optional | *(empty)* | Server-side only; never prefix with `NEXT_PUBLIC_`. If omitted, AI routes fall back to `"Rule-based guidance (AI unavailable)"`. |
+   | `GEMINI_API_KEY` | Optional | *(empty)* | Server-side only; never prefix with `NEXT_PUBLIC_`. If omitted, AI routes fall back to rule-based guidance. |
    | `GEMINI_MODEL` | Optional | `gemini-2.5-flash` | Gemini model identifier used by `lib/gemini.ts`. |
+   | `OPENAQ_API_KEY` | Optional | *(empty)* | Server-side only (`X-API-Key` for OpenAQ v3 `/api/station`). If omitted, Data Confidence hides gracefully. |
 
 3. Start the development server:
    ```bash
@@ -153,6 +159,7 @@ All checks below were run locally against the repository:
 - **Client-Only Persistence**: Profile, recent cities, and habit streaks are stored in browser `localStorage` only; clearing browser data or switching devices resets state (JSON export is provided in `/tracker`).
 - **Not Medical Advice**: BreatheWise is an informational planning assistant and does not replace clinical or medical guidance.
 - **Map Tile Privacy & Usage**: The dashboard map (`leaflet@2.0.0-beta.5`) loads raster tiles directly from `https://tile.openstreetmap.org` (allowed via `img-src` in `next.config.ts` CSP). Your browser's IP address is visible to the OpenStreetMap tile server; production-scale deployments should use a tile provider with an SLA.
+- **OpenAQ Data Confidence Heuristics (`lib/source-comparison.ts`)**: Ground-station comparisons use heuristic thresholds (`MAX_STATION_DISTANCE_KM = 25`, `MAX_STATION_AGE_HOURS = 3`, `AGREE_ABS_DIFF_UGM3 = 10`, `AGREE_REL_DIFF_PCT = 25`), not scientific calibration standards. Coordinates sent to OpenAQ v3 (`/api/station`) are rounded to 2 decimal places server-side.
 
 ---
 

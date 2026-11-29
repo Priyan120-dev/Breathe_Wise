@@ -14,7 +14,7 @@ const PREFERENCE_CHIPS = [
 ] as const;
 
 export function DailyPlannerView(): React.ReactElement {
-  const { aqiData, profile, loadingAqi } = useBreatheWise();
+  const { aqiData, profile, loadingAqi, stationConfigured, stationComparison } = useBreatheWise();
   const [selectedPrefs, setSelectedPrefs] = useState<string[]>([]);
   const [plan, setPlan] = useState<PlanResponse | null>(null);
   const [loadingPlan, setLoadingPlan] = useState(false);
@@ -69,6 +69,7 @@ export function DailyPlannerView(): React.ReactElement {
             ventilationHeadline: aqiData.rules.ventilation.headline,
             dataAsOf: aqiData.dataAsOf,
             isDemo: aqiData.isDemo,
+            ...(stationConfigured && stationComparison ? { stationComparison } : {}),
           }),
         });
         if (!res.ok) {
@@ -88,7 +89,7 @@ export function DailyPlannerView(): React.ReactElement {
         setLoadingPlan(false);
       }
     },
-    [aqiData, cacheKey, profile, selectedPrefs],
+    [aqiData, cacheKey, profile, selectedPrefs, stationConfigured, stationComparison],
   );
 
   useEffect(() => {

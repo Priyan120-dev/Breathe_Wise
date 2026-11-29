@@ -14,13 +14,15 @@ const SUGGESTION_CHIPS = [
 ] as const;
 
 interface DisplayMessage extends ChatMessage {
+  isFallback?: boolean;
+  fallbackMessage?: string;
   badgeLabel?: string;
   actionBullets?: string[];
   medicalNotice?: string;
 }
 
 export function ChatAssistantView(): React.ReactElement {
-  const { aqiData, location, profile } = useBreatheWise();
+  const { aqiData, location, profile, stationConfigured, stationComparison } = useBreatheWise();
   const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -36,7 +38,11 @@ export function ChatAssistantView(): React.ReactElement {
       timestamp: new Date().toISOString(),
     };
 
-    const nextHistory = [...messages, userMsg].slice(-6);
+    const priorHistory = messages.slice(-6).map((m) => ({
+      role: m.role,
+      content: m.content,
+      timestamp: m.timestamp,
+    }));
     setMessages((prev) => [...prev, userMsg].slice(-12));
     setInput('');
     setLoading(true);
@@ -48,11 +54,7 @@ export function ChatAssistantView(): React.ReactElement {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: trimmed,
-          history: nextHistory.slice(0, -1).map((m) => ({
-            role: m.role,
-            content: m.content,
-            timestamp: m.timestamp,
-          })),
+          history: priorHistory,
           context: {
             locationName: aqiData?.location.name ?? location.name,
             usAqi: aqiData?.current.usAqi ?? null,
@@ -66,6 +68,17 @@ export function ChatAssistantView(): React.ReactElement {
             isDemo: aqiData?.isDemo ?? false,
             liveAvailable: aqiData !== null && !aqiData.isDemo,
             sensitivities: profile.sensitivities,
+            bestWindow: aqiData?.rules.bestOutdoorWindow
+              ? `${aqiData.rules.bestOutdoorWindow.startHour}–${aqiData.rules.bestOutdoorWindow.endHour} (avg AQI ${aqiData.rules.bestOutdoorWindow.avgUsAqi})`
+              : null,
+            worstWindow: aqiData?.rules.worstOutdoorWindow
+              ? `${aqiData.rules.worstOutdoorWindow.startHour}–${aqiData.rules.worstOutdoorWindow.endHour} (avg AQI ${aqiData.rules.worstOutdoorWindow.avgUsAqi})`
+              : null,
+            commuteMode: profile.commuteMode,
+            budget: profile.budget,
+            hasPurifier: profile.hasPurifier,
+            hasMask: profile.hasMask,
+            ...(stationConfigured && stationComparison ? { stationComparison } : {}),
           },
         }),
       });
@@ -82,6 +95,8 @@ export function ChatAssistantView(): React.ReactElement {
         role: 'assistant',
         content: data.reply,
         timestamp: new Date().toISOString(),
+        isFallback: data.isFallback,
+        fallbackMessage: data.fallbackMessage,
         badgeLabel: data.badgeLabel,
         actionBullets: data.actionBullets,
         medicalNotice: data.medicalNotice,
@@ -154,10 +169,26 @@ export function ChatAssistantView(): React.ReactElement {
               }`}
             >
               {msg.badgeLabel && (
-                <p className="mb-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent)]">
-                  <Sparkles className="h-3 w-3" aria-hidden="true" />
-                  {msg.badgeLabel}
-                </p>
+                <div className="mb-1.5 space-y-1">
+                  <p
+                    className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
+                      msg.isFallback
+                        ? 'text-amber-800 dark:text-amber-300'
+                        : 'text-[var(--accent)]'
+                    }`}
+                  >
+                    <Sparkles className="h-3 w-3" aria-hidden="true" />
+                    {msg.badgeLabel}
+                  </p>
+                  {msg.isFallback && msg.fallbackMessage && (
+                    <p
+                      role="status"
+                      className="rounded border border-amber-600/30 bg-amber-50 px-2 py-1 text-[11px] text-amber-950 dark:bg-amber-950/40 dark:text-amber-100"
+                    >
+                      {msg.fallbackMessage}
+                    </p>
+                  )}
+                </div>
               )}
               <p className="whitespace-pre-wrap">{msg.content}</p>
               {msg.actionBullets && msg.actionBullets.length > 0 && (

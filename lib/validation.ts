@@ -60,6 +60,21 @@ export const AqiQuerySchema = z
 
 export const SuitabilitySchema = z.enum(['good', 'caution', 'avoid']);
 
+export const SourceComparisonSchema = z
+  .object({
+    status: z.enum(['agree', 'differ', 'model-only']),
+    modelPm2_5: z.number().min(0).max(2000).nullable(),
+    stationPm2_5: z.number().min(0).max(2000).nullable(),
+    absDiff: z.number().min(0).max(2000).nullable(),
+    relDiffPct: z.number().min(0).max(1000).nullable(),
+    stationHigher: z.boolean(),
+    stationName: z.string().max(160).nullable(),
+    distanceKm: z.number().min(0).max(500).nullable(),
+    measuredAt: z.string().max(64).nullable(),
+    reason: z.string().max(240),
+  })
+  .strict();
+
 export const PlanRequestSchema = z
   .object({
     location: LocationPointSchema,
@@ -85,6 +100,7 @@ export const PlanRequestSchema = z
     ventilationHeadline: z.string().max(200),
     dataAsOf: z.string().max(64),
     isDemo: z.boolean(),
+    stationComparison: SourceComparisonSchema.optional(),
   })
   .strict();
 
@@ -132,6 +148,13 @@ export const ChatRequestSchema = z
         isDemo: z.boolean(),
         liveAvailable: z.boolean(),
         sensitivities: z.array(SensitivityGroupSchema).max(4),
+        bestWindow: z.string().max(120).nullable().optional(),
+        worstWindow: z.string().max(120).nullable().optional(),
+        commuteMode: CommuteModeSchema.optional(),
+        budget: BudgetLevelSchema.optional(),
+        hasPurifier: z.boolean().optional(),
+        hasMask: z.boolean().optional(),
+        stationComparison: SourceComparisonSchema.optional(),
       })
       .strict(),
   })

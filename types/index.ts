@@ -100,9 +100,35 @@ export interface VentilationAdvice {
   bestWindow: string | null;
 }
 
+export type DataConfidenceStatus = 'agree' | 'differ' | 'model-only';
+
+export interface StationReading {
+  stationId: number;
+  stationName: string;
+  provider?: string;
+  distanceKm: number;
+  pm2_5: number;
+  units: string;
+  measuredAt: string;
+}
+
+export interface SourceComparison {
+  status: DataConfidenceStatus;
+  modelPm2_5: number | null;
+  stationPm2_5: number | null;
+  absDiff: number | null;
+  relDiffPct: number | null;
+  stationHigher: boolean;
+  stationName: string | null;
+  distanceKm: number | null;
+  measuredAt: string | null;
+  reason: string;
+}
+
 export interface RulesEngineOutput {
   nowSuitability: SuitabilityLevel;
   nowHeadline: string;
+  cautionNote?: string;
   dominantPollutant: string;
   bestOutdoorWindow: WindowSummary | null;
   worstOutdoorWindow: WindowSummary | null;
@@ -151,8 +177,18 @@ export interface ReiComparison {
   disclaimer: string;
 }
 
+export type FallbackReason =
+  | 'missing_key'
+  | 'http_error'
+  | 'timeout'
+  | 'schema_error'
+  | 'rate_limit'
+  | 'unknown';
+
 export interface PlanResponse {
   isFallback: boolean;
+  fallbackReason?: FallbackReason;
+  fallbackMessage?: string;
   badgeLabel: string;
   summary: string;
   slots: PlanSlot[];
@@ -168,6 +204,8 @@ export interface ChatMessage {
 
 export interface ChatResponse {
   isFallback: boolean;
+  fallbackReason?: FallbackReason;
+  fallbackMessage?: string;
   badgeLabel: string;
   reply: string;
   actionBullets: string[];

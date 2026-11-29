@@ -1,4 +1,4 @@
-import { getUsAqiCategory } from '@/lib/aqi';
+import { getUsAqiCategory, pm25ToApproxUsAqi } from '@/lib/aqi';
 import { compareRei, type ExposureSegment } from '@/lib/rei';
 import type {
   CommuteOption,
@@ -8,6 +8,7 @@ import type {
   PollutantReading,
   ReiComparison,
   RulesEngineOutput,
+  SourceComparison,
   SuitabilityLevel,
   VentilationAdvice,
   WindowSummary,
@@ -273,12 +274,22 @@ export function runRulesEngine(
   windKmh: number | null,
   tempC: number | null,
   profile: HouseholdProfile,
+  comparison?: SourceComparison,
 ): RulesEngineOutput {
-  const nowSuitability = classifySuitability(currentUsAqi, profile);
-  const category = getUsAqiCategory(currentUsAqi);
+  const useStationCaution =
+    comparison?.status === 'differ' &&
+    comparison.stationHigher &&
+    comparison.stationPm2_5 !== null;
+
+  const effectiveCurrentAqi = useStationCaution
+    ? Math.max(currentUsAqi, pm25ToApproxUsAqi(comparison.stationPm2_5!))
+    : currentUsAqi;
+
+  const nowSuitability = classifySuitability(effectiveCurrentAqi, profile);
+  const category = getUsAqiCategory(effectiveCurrentAqi);
   const sensitivityAdjusted = profile.sensitivities.length > 0;
 
-  let nowHeadline = `${category.label} air quality (US AQI ${Math.round(currentUsAqi)}).`;
+  let nowHeadline = `${category.label} air quality (US AQI ${Math.round(effectiveCurrentAqi)}).`;
   if (nowSuitability === 'good') {
     nowHeadline = 'Air quality is good for normal outdoor routines and window ventilation.';
   } else if (nowSuitability === 'caution') {
@@ -291,14 +302,17 @@ export function runRulesEngine(
   }
 
   const { best, worst } = findOutdoorWindows(hourly, profile);
-  const ventilation = buildVentilationAdvice(currentUsAqi, best, profile);
-  const rankedCommuteOptions = rankCommuteOptions(currentUsAqi, profile);
+  const ventilation = buildVentilationAdvice(effectiveCurrentAqi, best, profile);
+  const rankedCommuteOptions = rankCommuteOptions(effectiveCurrentAqi, profile);
   const dominantPollutant = getDominantPollutant(pollutants);
   const inversionNote = buildInversionNote(windKmh, tempC);
 
   return {
     nowSuitability,
     nowHeadline,
+    cautionNote: useStationCaution
+      ? 'A nearby station reads higher than the forecast model, so this advice is more cautious.'
+      : undefined,
     dominantPollutant,
     bestOutdoorWindow: best,
     worstOutdoorWindow: worst,

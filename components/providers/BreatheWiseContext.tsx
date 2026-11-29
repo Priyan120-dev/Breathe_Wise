@@ -1,7 +1,8 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { DEFAULT_PROFILE } from '@/lib/rules-engine';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { DEFAULT_PROFILE, runRulesEngine } from '@/lib/rules-engine';
+import { compareSources } from '@/lib/source-comparison';
 import {
   addRecentCity,
   clearAllLocalData,
@@ -17,7 +18,13 @@ import {
   saveSelectedLocation,
   saveThemePreference,
 } from '@/lib/storage';
-import type { AqiPayload, HouseholdProfile, LocationPoint } from '@/types';
+import type {
+  AqiPayload,
+  HouseholdProfile,
+  LocationPoint,
+  SourceComparison,
+  StationReading,
+} from '@/types';
 
 const DEFAULT_CITY: LocationPoint = {
   name: 'Lahore',
@@ -34,6 +41,11 @@ interface BreatheWiseContextValue {
   aqiData: AqiPayload | null;
   loadingAqi: boolean;
   aqiError: string | null;
+  stationConfigured: boolean;
+  stationData: StationReading | null;
+  loadingStation: boolean;
+  stationError: string | null;
+  stationComparison: SourceComparison | null;
   aqiScale: 'us' | 'eu';
   theme: 'light' | 'dark' | 'system';
   profileModalOpen: boolean;
@@ -43,6 +55,7 @@ interface BreatheWiseContextValue {
   setAqiScale: (scale: 'us' | 'eu') => void;
   toggleTheme: () => void;
   refreshAqi: () => void;
+  refreshStation: () => void;
   resetAllData: () => void;
 }
 
@@ -56,15 +69,18 @@ export function BreatheWiseProvider({
   const [location, setLocation] = useState<LocationPoint>(DEFAULT_CITY);
   const [recentCities, setRecentCities] = useState<LocationPoint[]>([]);
   const [profile, setProfile] = useState<HouseholdProfile>(DEFAULT_PROFILE);
-  const [aqiData, setAqiData] = useState<AqiPayload | null>(null);
+  const [rawAqiData, setRawAqiData] = useState<AqiPayload | null>(null);
   const [loadingAqi, setLoadingAqi] = useState<boolean>(true);
   const [aqiError, setAqiError] = useState<string | null>(null);
+  const [stationConfigured, setStationConfigured] = useState<boolean>(false);
+  const [stationData, setStationData] = useState<StationReading | null>(null);
+  const [loadingStation, setLoadingStation] = useState<boolean>(false);
+  const [stationError, setStationError] = useState<string | null>(null);
   const [aqiScale, setAqiScaleState] = useState<'us' | 'eu'>('us');
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
   const [profileModalOpen, setProfileModalOpen] = useState<boolean>(false);
   const [hydrated, setHydrated] = useState<boolean>(false);
 
-  // Hydrate client preferences from typed localStorage wrapper
   useEffect(() => {
     const savedLoc = loadSelectedLocation();
     const savedProfile = loadProfile();
@@ -84,7 +100,6 @@ export function BreatheWiseProvider({
     setHydrated(true);
   }, []);
 
-  // Apply light/dark class on <html>
   useEffect(() => {
     const root = document.documentElement;
     const prefersDark =
@@ -115,7 +130,7 @@ export function BreatheWiseProvider({
           throw new Error('Failed to load air-quality data');
         }
         const data = (await res.json()) as AqiPayload;
-        setAqiData(data);
+        setRawAqiData(data);
       } catch {
         setAqiError('Could not load air-quality readings. Please retry.');
       } finally {
@@ -125,10 +140,63 @@ export function BreatheWiseProvider({
     [],
   );
 
+  const fetchStation = useCallback(async (targetLoc: LocationPoint) => {
+    setLoadingStation(true);
+    setStationError(null);
+    try {
+      const params = new URLSearchParams({
+        lat: String(Math.round(targetLoc.latitude * 100) / 100),
+        lon: String(Math.round(targetLoc.longitude * 100) / 100),
+      });
+      const res = await fetch(`/api/station?${params.toString()}`);
+      if (!res.ok) {
+        throw new Error('Failed to load nearby station data');
+      }
+      const data = (await res.json()) as {
+        configured: boolean;
+        station: StationReading | null;
+      };
+      setStationConfigured(Boolean(data.configured));
+      setStationData(data.station ?? null);
+    } catch {
+      setStationError('Nearby OpenAQ station check is temporarily unavailable.');
+      setStationData(null);
+    } finally {
+      setLoadingStation(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (!hydrated) return;
     void fetchAqi(location, profile);
-  }, [hydrated, location, profile, fetchAqi]);
+    void fetchStation(location);
+  }, [hydrated, location, profile, fetchAqi, fetchStation]);
+
+  const stationComparison = useMemo(() => {
+    if (!rawAqiData) return null;
+    return compareSources(rawAqiData.current.pollutants.pm2_5, stationData);
+  }, [rawAqiData, stationData]);
+
+  const aqiData = useMemo(() => {
+    if (!rawAqiData) return null;
+    if (
+      stationComparison &&
+      stationComparison.status === 'differ' &&
+      stationComparison.stationHigher
+    ) {
+      const cautiousRules = runRulesEngine(
+        rawAqiData.current.usAqi,
+        rawAqiData.current.pollutants,
+        rawAqiData.hourly,
+        rawAqiData.current.windKmh,
+        rawAqiData.current.temperatureC,
+        profile,
+        stationComparison,
+      );
+      return { ...rawAqiData, rules: cautiousRules };
+    }
+    return rawAqiData;
+  }, [rawAqiData, stationComparison, profile]);
 
   const selectLocation = useCallback((loc: LocationPoint) => {
     const rounded: LocationPoint = {
@@ -162,7 +230,12 @@ export function BreatheWiseProvider({
 
   const refreshAqi = useCallback(() => {
     void fetchAqi(location, profile);
-  }, [fetchAqi, location, profile]);
+    void fetchStation(location);
+  }, [fetchAqi, fetchStation, location, profile]);
+
+  const refreshStation = useCallback(() => {
+    void fetchStation(location);
+  }, [fetchStation, location]);
 
   const resetAllData = useCallback(() => {
     clearAllLocalData();
@@ -182,6 +255,11 @@ export function BreatheWiseProvider({
         aqiData,
         loadingAqi,
         aqiError,
+        stationConfigured,
+        stationData,
+        loadingStation,
+        stationError,
+        stationComparison,
         aqiScale,
         theme,
         profileModalOpen,
@@ -191,6 +269,7 @@ export function BreatheWiseProvider({
         setAqiScale,
         toggleTheme,
         refreshAqi,
+        refreshStation,
         resetAllData,
       }}
     >

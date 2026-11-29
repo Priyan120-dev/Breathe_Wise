@@ -1,15 +1,19 @@
 import React from 'react';
+import { Logo } from '@/components/brand/Logo';
 import { Card } from '@/components/ui';
 import { REI_DISCLAIMER } from '@/lib/rei';
 
 export default function AboutPage(): React.ReactElement {
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">About, Data Sources &amp; Methodology</h1>
-        <p className="text-sm text-[var(--text-muted)]">
-          How BreatheWise combines deterministic rules with grounded AI—and what its limits are.
-        </p>
+      <div className="flex items-center gap-3">
+        <Logo variant="mark" size={40} decorative />
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">About, Data Sources &amp; Methodology</h1>
+          <p className="text-sm text-[var(--text-muted)]">
+            How BreatheWise combines deterministic rules with grounded AI—and what its limits are.
+          </p>
+        </div>
       </div>
 
       <Card>
@@ -39,6 +43,11 @@ export default function AboutPage(): React.ReactElement {
           <li>
             <strong>Geocoding:</strong> Open-Meteo Geocoding API for city autocomplete.
           </li>
+          <li>
+            <strong>Data Confidence (Optional):</strong> OpenAQ v3 API (<code>openaq.org</code>)
+            compares the nearest ground PM2.5 station (within 25 km and 3 hours, µg/m³) against the
+            forecast model as a heuristic check.
+          </li>
         </ul>
       </Card>
 
@@ -61,7 +70,7 @@ export default function AboutPage(): React.ReactElement {
           </li>
           <li>
             Optional browser geolocation runs only on explicit click, and coordinates are rounded to
-            2 decimal places (~1.1 km) before leaving your browser.
+            2 decimal places (~1.1 km) before leaving your browser or querying Open-Meteo / OpenAQ.
           </li>
           <li>
             The interactive dashboard map loads raster tiles directly from OpenStreetMap (

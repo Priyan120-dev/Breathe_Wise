@@ -81,6 +81,29 @@ export function getCategoryByKey(key: UsAqiCategoryKey): AqiCategoryMeta {
   return US_AQI_CATEGORIES.find((c) => c.key === key) ?? US_AQI_CATEGORIES[0]!;
 }
 
+/**
+ * Converts a PM2.5 concentration (µg/m³) to an approximate US AQI value
+ * using US EPA 24-hour breakpoints so station PM2.5 can be evaluated
+ * against the single-source-of-truth AQI thresholds without duplicating them.
+ */
+export function pm25ToApproxUsAqi(pm25: number): number {
+  const c = Math.max(0, Math.floor(pm25 * 10) / 10);
+  const breakpoints: Array<[number, number, number, number]> = [
+    [0, 9.0, 0, 50],
+    [9.1, 35.4, 51, 100],
+    [35.5, 55.4, 101, 150],
+    [55.5, 125.4, 151, 200],
+    [125.5, 225.4, 201, 300],
+    [225.5, 500.4, 301, 500],
+  ];
+  for (const [cLow, cHigh, iLow, iHigh] of breakpoints) {
+    if (c <= cHigh) {
+      return Math.round(((iHigh - iLow) / (cHigh - cLow)) * (c - cLow) + iLow);
+    }
+  }
+  return 500;
+}
+
 export function getEuropeanAqiLabel(eaqi: number | null | undefined): string {
   if (typeof eaqi !== 'number' || !Number.isFinite(eaqi)) return 'Unknown';
   if (eaqi <= 20) return 'Good';

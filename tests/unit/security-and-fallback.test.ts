@@ -114,7 +114,7 @@ describe('Gemini fallback when API key is missing', () => {
       isDemo: false,
     });
     expect(plan.isFallback).toBe(true);
-    expect(plan.badgeLabel).toBe('Rule-based guidance (AI unavailable)');
+    expect(plan.badgeLabel).toContain('Key not configured');
     expect(plan.slots.length).toBeGreaterThanOrEqual(3);
 
     const chat = await generateChatReplyWithFallback({

@@ -4,6 +4,7 @@ import React from 'react';
 import dynamic from 'next/dynamic';
 import { CloudRain, Droplets, RefreshCw, Thermometer, Wind } from 'lucide-react';
 import { CitySearch } from '@/components/dashboard/CitySearch';
+import { DataConfidenceCard } from '@/components/dashboard/DataConfidenceCard';
 import { HourlyChart } from '@/components/dashboard/HourlyChart';
 import { useBreatheWise } from '@/components/providers/BreatheWiseContext';
 import { AlertBanner, Button, Card, Skeleton, SuitabilityBadge } from '@/components/ui';
@@ -117,6 +118,14 @@ export function DashboardView(): React.ReactElement {
                 </div>
 
                 <p className="max-w-2xl text-sm">{aqiData.rules.nowHeadline}</p>
+                {aqiData.rules.cautionNote && (
+                  <p
+                    role="status"
+                    className="rounded-lg border border-amber-600/40 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-950 dark:bg-amber-950/40 dark:text-amber-100"
+                  >
+                    {aqiData.rules.cautionNote}
+                  </p>
+                )}
               </div>
 
               <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
@@ -177,6 +186,9 @@ export function DashboardView(): React.ReactElement {
               </div>
             </div>
           </Card>
+
+          {/* Data Confidence (OpenAQ station comparison) */}
+          <DataConfidenceCard />
 
           {/* Interactive Location Map */}
           <AirQualityMap />

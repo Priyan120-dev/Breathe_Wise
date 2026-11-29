@@ -14,8 +14,8 @@ import {
   ShieldCheck,
   Sun,
   UserCog,
-  Wind,
 } from 'lucide-react';
+import { Logo } from '@/components/brand/Logo';
 import { ProfileModal } from '@/components/layout/ProfileModal';
 import { useBreatheWise } from '@/components/providers/BreatheWiseContext';
 import { Button, cn } from '@/components/ui';
@@ -48,14 +48,9 @@ export function AppShell({ children }: { children: React.ReactNode }): React.Rea
         aria-label="Primary navigation"
         className="hidden md:flex md:w-64 md:shrink-0 md:flex-col md:border-r md:border-[var(--border)] md:bg-[var(--surface)] md:p-4"
       >
-        <div className="flex items-center gap-2.5 px-2 py-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent)] text-white dark:text-slate-950">
-            <Wind className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div>
-            <p className="text-base font-bold tracking-tight">BreatheWise</p>
-            <p className="text-xs text-[var(--text-muted)]">Urban Air Assistant</p>
-          </div>
+        <div className="px-2 py-2">
+          <Logo variant="full" size={34} />
+          <p className="mt-0.5 pl-[44px] text-xs text-[var(--text-muted)]">Urban Air Assistant</p>
         </div>
 
         <nav className="mt-6 flex-1 space-y-1">
@@ -114,10 +109,8 @@ export function AppShell({ children }: { children: React.ReactNode }): React.Rea
       <div className="flex flex-1 flex-col min-w-0">
         {/* Top Mobile/Context Header */}
         <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)]/95 px-4 py-3 backdrop-blur-xs md:px-6">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-white dark:text-slate-950 md:hidden">
-              <Wind className="h-4 w-4" aria-hidden="true" />
-            </div>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Logo variant="mark" size={28} className="md:hidden" />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">
                 {location.name}
