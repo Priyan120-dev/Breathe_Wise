@@ -7,7 +7,7 @@
 > **PromptWars Challenge 6: Urban Air Quality Assistant**  
 > Helping families and communities navigate severe winter smog and urban air pollution with deterministic safety rules, grounded AI planning, indoor air toolkits, and sustainable daily routines.
 
-**Live Demo:** `https://<your-vercel-project>.vercel.app` _(placeholder URL — update after Vercel deployment)_
+**Live Demo:** [https://breathewise-vert.vercel.app/](https://breathewise-vert.vercel.app/)
 
 BreatheWise combines a **deterministic Rules Engine** with **grounded Gemini AI** (**"rules decide, AI explains"**). Hourly air-quality and weather forecasts from Open-Meteo are evaluated against your household's sensitivity profile to classify every hour as **Good**, **Caution**, or **Avoid**, identify the cleanest outdoor and ventilation windows, and rank commute options. Gemini receives only structured, verified JSON context and returns `zod`-validated JSON guidance—never fabricating readings, forecasts, or unverified CO₂/particle savings.
 
@@ -173,15 +173,70 @@ All checks below were run locally against the repository:
 
 ## Deployment (Vercel)
 
-1. Push the repository to GitHub (working tree excluding `node_modules`/`.next` is well under 10 MB).
-2. Import the repository in Vercel:
-   - **Framework Preset**: Next.js
-   - **Node.js Version**: 20.x or 22.x
+### 1. Push to Public GitHub Repository
+
+Push the project to your public GitHub repository:
+
+```bash
+git checkout -b main
+git add -A
+git status --short
+git commit -m "feat: complete BreatheWise production release"
+git push -u origin main
+```
+
+_(The repository contains no committed secrets; `node_modules` and `.next` are gitignored and repo size is ~2 MB)._
+
+### 2. Import into Vercel
+
+1. Log in to [vercel.com](https://vercel.com) and click **"Add New..." → "Project"**.
+2. Select your imported GitHub repository.
+3. Verify project build settings (auto-detected):
+   - **Framework Preset**: `Next.js`
+   - **Root Directory**: `./`
    - **Build Command**: `npm run build`
-3. Configure environment variables in **Vercel Project Settings → Environment Variables**:
-   - `GEMINI_API_KEY` _(optional server-side secret; omit to run in rule-based fallback mode)_
-   - `GEMINI_MODEL=gemini-2.5-flash`
-4. Deploy and update the **Live Demo** link at the top of this `README.md` with your deployed Vercel URL. Production TLS on Vercel automatically provides HTTPS.
+   - **Output Directory**: `.next`
+   - **Node.js Version**: `20.x` or newer (specified in `package.json` `"engines"`)
+
+### 3. Environment Variables (Names Only)
+
+Add these in **Project Settings → Environment Variables** for **Production** and **Preview**:
+
+| Variable Name    | Required / Optional | Description                                                                                                        |
+| :--------------- | :------------------ | :----------------------------------------------------------------------------------------------------------------- |
+| `GEMINI_API_KEY` | **Optional**        | Google Gemini API key. If omitted, the app operates in 100% functional verified rule-based guidance fallback mode. |
+| `GEMINI_MODEL`   | **Optional**        | Gemini model identifier (default: `gemini-2.5-flash`).                                                             |
+| `GROK_API_KEY`   | **Optional**        | Secondary AI provider key (xAI / OpenAI-compatible fallback).                                                      |
+| `GROK_BASE_URL`  | **Optional**        | Base URL for secondary AI provider (default: `https://api.x.ai/v1`).                                               |
+| `GROK_MODEL`     | **Optional**        | Secondary model identifier (default: `grok-3-mini`).                                                               |
+| `OPENAQ_API_KEY` | **Optional**        | OpenAQ v3 API key for ground-station comparison. Degrades gracefully to model-only mode if omitted.                |
+
+_Never commit actual secret values to git or set them as `NEXT_PUBLIC_*` variables._
+
+### 4. How to Redeploy & Roll Back
+
+- **Redeploy**: In the Vercel dashboard, open your project → **Deployments** → click the `...` menu on the latest deployment → **"Redeploy"** (toggle "Use existing Build Cache" off if dependencies changed).
+- **Roll Back**: Open **Deployments** → select any earlier successful deployment → click `...` → **"Promote to Production"**. Vercel immediately switches traffic with zero downtime.
+
+### 5. How to Rotate a Leaked Key
+
+If an API key is accidentally exposed:
+
+1. Immediately revoke and regenerate the key at the provider console ([Google AI Studio](https://aistudio.google.com/) or [OpenAQ Console](https://openaq.org/)).
+2. Go to **Vercel Project Settings → Environment Variables** → edit the variable value with the new key.
+3. Trigger a **Redeploy** so all serverless instances pick up the new secret.
+
+### 6. Post-Deployment Smoke-Test Checklist
+
+After deploying to `https://breathewise-vert.vercel.app/`:
+
+- [ ] **Pages (HTTP 200)**: Load `/`, `/planner`, `/toolkit`, `/commute`, `/assistant`, `/tracker`, `/about`.
+- [ ] **Security Headers**: Check via `curl -I https://breathewise-vert.vercel.app/` that `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, and `Permissions-Policy` are present.
+- [ ] **Geocoding API**: Query `GET /api/geocode?q=Delhi` and verify an array of city matches is returned.
+- [ ] **AQI API**: Query `GET /api/aqi?lat=28.61&lon=77.23` and confirm `isDemo: false` and a recent `dataAsOf` timestamp.
+- [ ] **AI Assistant**: Post a question to `/api/chat`. If `GEMINI_API_KEY` is configured, verify `isFallback: false`; if not configured, verify the rule-based fallback badge displays cleanly.
+- [ ] **Input Validation & Safety**: Verify that `GET /api/aqi?lat=invalid` returns HTTP 400 with a clean error message and no stack traces.
+- [ ] **Rate Limiting**: Sending rapid repeated requests to `/api/chat` or `/api/plan` returns HTTP 429 with a `Retry-After` header.
 
 ---
 

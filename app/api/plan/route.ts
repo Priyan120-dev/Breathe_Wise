@@ -4,6 +4,9 @@ import { generateDailyPlanWithFallback } from '@/lib/gemini';
 import { aiRateLimiter, getClientIp } from '@/lib/rate-limit';
 import { PlanRequestSchema } from '@/lib/validation';
 
+export const runtime = 'nodejs';
+export const maxDuration = 30;
+
 const MAX_PLAN_BODY_BYTES = 32 * 1024;
 
 export async function POST(request: Request): Promise<NextResponse> {

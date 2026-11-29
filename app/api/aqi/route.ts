@@ -5,6 +5,9 @@ import { fetchLiveAqiAndWeather, roundCoord } from '@/lib/openmeteo';
 import { DEFAULT_PROFILE } from '@/lib/rules-engine';
 import { AqiQuerySchema, HouseholdProfileSchema } from '@/lib/validation';
 
+export const runtime = 'nodejs';
+export const maxDuration = 15;
+
 export async function GET(request: Request): Promise<NextResponse> {
   const { searchParams } = new URL(request.url);
 

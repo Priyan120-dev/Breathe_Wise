@@ -3,6 +3,9 @@ import { jsonError } from '@/lib/api-helpers';
 import { searchCities } from '@/lib/openmeteo';
 import { GeocodeQuerySchema } from '@/lib/validation';
 
+export const runtime = 'nodejs';
+export const maxDuration = 15;
+
 export async function GET(request: Request): Promise<NextResponse> {
   const { searchParams } = new URL(request.url);
   const parsed = GeocodeQuerySchema.safeParse({

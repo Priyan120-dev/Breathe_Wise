@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "description": "BreatheWise — Urban Air Quality Assistant for navigating winter smog and urban pollution",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
